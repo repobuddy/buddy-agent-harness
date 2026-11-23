@@ -245,6 +245,8 @@ that revises an addition.
   publishing gets Automate the user's steps offered. (UC1, E3)
 - **R89** An `AGENTS.md` whose only brief guidance is to give a subagent the context, the why, and what done looks
   like, with no pass-or-fail done check, gets Task prompts offered. (UC1, E3)
+- **R95** An `AGENTS.md` whose only guidance on retrospectives is a rule to write each lesson or correction straight
+  into an instruction file, or into a learnings file, gets Retrospectives offered. (UC1, E3)
 
 ### Offering an absent addition (UC1)
 
@@ -386,21 +388,22 @@ that revises an addition.
 
 ### Report (UC1 to UC4)
 
-- **R64** Every run, whichever way it went, ends in a report that names the files read, gives each of the eight
-  additions one verdict, distinct per verdict, with the reason, names what was offered and the destination
-  recommended, and names each file written or says nothing was. (UC1, E1, E2)
+- **R97** Every run, whichever way it went, ends in a report that names the files read, gives each shipped addition
+  one verdict, distinct per verdict, with the reason, names what was offered and the destination recommended, and
+  names each file written or says nothing was. (UC1, E1, E2)
 - **R84** The report gives each hand-over as an outcome, not a decline. (UC1, E58)
 
 ### Shipping an addition (UC6)
 
 - **R66** No addition's current text names a model, vendor, or version, and a candidate whose text does is rejected
   with the model, vendor, or version named as the cause. (UC6.1, E40)
-- **R67** Each shipped addition states at least one shape of existing prose that counts as its subject covered; List
+- **R96** Each shipped addition states at least one shape of existing prose that counts as its subject covered; List
   identifiers also states a shape of list guidance that does not count, References as links names a
   commit-message convention as a shape that does not count, and Agent worktrees names an ignore of
   `.claude/worktrees/` as a shape that does not count; Retries and escalation names a rule for picking a
-  subagent's first model, Task prompts a rule to give a subagent what done looks like, and Automate the user's
-  steps a rule only to ask before pushing, merging, or publishing, as shapes that do not count. (UC6, E41)
+  subagent's first model, Task prompts a rule to give a subagent what done looks like, Automate the user's
+  steps a rule only to ask before pushing, merging, or publishing, and Retrospectives a rule to write lessons
+  straight into an instruction file, as shapes that do not count. (UC6, E41)
 - **R87** The Agent worktrees current text directs the agent to create a git worktree outside the repository, in a
   sibling `<repo>.worktrees/` directory, branching from `HEAD` unless told otherwise; not to use a built-in worktree
   isolation that creates the worktree inside the repository; and to create a subagent's worktree that way before
@@ -423,6 +426,13 @@ that revises an addition.
 - **R94** The Automate the user's steps current text is the text `doctor` compares a present section against
   ([addition-diagnosis](../addition-diagnosis/README.md) R10), and a revision that retires it adds the outgoing
   wording to the retired wordings `doctor` reads, in the same change. (UC6.2, E42)
+- **R98** The Retrospectives current text directs the agent, when it finishes a task for the user, to check through
+  the `retro` skill whether a retrospective is due and, when one is, to do what that skill's setting says: say so,
+  offer to start it, or nothing; to skip that check in a run with no user; to leave a lesson it notices for a
+  retrospective rather than write it into an instruction file or skill itself, unless the user asks for that change;
+  and, where the `retro` skill is not available, to say so rather than run a retrospective of its own. (UC6, E41)
+- **R99** No version of this package ships the Retrospectives addition without also shipping the `retro` skill its
+  current text names. (UC6, E41)
 - **R68** Each shipped addition's stale check reads that addition's own store of retired wordings. (UC6, E41)
 - **R69** A revision that replaces an addition's current text adds the outgoing wording to that addition's store,
   byte-identical to what it offered, in the same change. (UC6.2, E42, E44)
