@@ -39,7 +39,7 @@ Every run reports, whichever way it went: what it read, the verdict for each add
 
 ## Where an addition goes
 
-Each addition says where it belongs. One about the repository belongs in its `AGENTS.md`. Delegation, List identifiers, Session scope, References as links, and Agent worktrees all describe how the agent works, and that holds in every repository you open, so the skill recommends your global instruction file first, names this repository's `AGENTS.md` as the alternative, and asks which one to write.
+Each addition says where it belongs. One about the repository belongs in its `AGENTS.md`. Delegation, List identifiers, Session scope, References as links, Agent worktrees, Retries and escalation, and Task prompts all describe how the agent works, and that holds in every repository you open, so the skill recommends your global instruction file first, names this repository's `AGENTS.md` as the alternative, and asks which one to write.
 
 | Destination | Reaches | Costs |
 | --- | --- | --- |
@@ -287,3 +287,45 @@ An ignore of `.claude/worktrees/`, in `.gitignore` or in a tool's config, does n
 `enhance` does not offer Claude Code's agent-worktree settings themselves. They are lines in `.gitignore`, a tool config, and `.claude/settings.json`, not guidance in `AGENTS.md`, and [`init`](/skills/init-buddy-agent-harness/#agent-worktree-offers) offers them. [Agent Worktrees](/agent-configuration/agent-worktrees/) is the home for the reasons.
 
 This section has no retired wording, so `references/agent-worktrees.history.md` is empty and an existing section is compared against the current text. No harness scores this wording, so where the skill cannot tell whose words a section is, it offers you two answers instead of three.
+
+### Retries and escalation
+
+A `## Retries and escalation` section, on what happens when a subagent's work fails:
+
+```markdown wrap
+## Retries and escalation
+
+If this harness can spawn subagents, start a fresh one for each task and for each retry. Resume a subagent only when it holds state that is costly to move, such as a checkout, uncommitted changes, or a running process.
+
+When a subagent fails twice on the same brief, move that work up one step, to the next stronger model. Never retry a model that was rejected or refused. This applies to work that produces something; work that judges or measures it keeps its model, so that a verdict stays comparable with the ones before it.
+
+An agent definition that pins a model bypasses this routing, so leave the model out of agent definitions and choose it where the work is handed out. Report the model that actually ran, and say so when the one you asked for was refused.
+```
+
+Delegation says which model a subagent starts on. This section says what happens after a failure. A resumed subagent carries the context that led it astray, so a retry starts fresh unless the subagent holds something costly to rebuild. A stronger model is worth paying for only once the work has shown it needs one, which two failures of the same brief do. A model the harness refused is not worth asking for again. Work that judges or measures does not escalate, because a verdict from a different judge cannot be compared with the verdicts before it.
+
+A model pinned in an agent definition takes the choice away from whoever hands out the work, so the escalation never happens. A model that is refused and quietly replaced changes the run without anyone seeing it, so the report names the model that ran.
+
+The text names no model, tier, or vendor. "One step" stays correct as model lineups change. The rules come from [decision 0013](https://cyber-uni.github.io/decisions/0013-model-choice-and-escalation/).
+
+A rule for picking a subagent's first model, like the one in Delegation, does not count as covering this subject. Neither does a retry rule for a flaky test or a network call.
+
+This section has no retired wording, so `references/retries-and-escalation.history.md` is empty and an existing section is compared against the current text. No harness scores this wording, so where the skill cannot tell whose words a section is, it offers you two answers instead of three.
+
+### Task prompts
+
+A `## Task prompts` section, on what any prompt that hands over work states:
+
+```markdown wrap
+## Task prompts
+
+Every prompt that hands over work, to a subagent, another session, or a person, states five things: the goal; a done check that passes or fails; the proof to bring back; what is already known; and the constraints, including the actions allowed and forbidden.
+
+Leave out how to do the work. Leave out your theory of the cause at first, too: a stated cause gets followed instead of tested. Where you do pass one on, mark it as a hypothesis to test.
+```
+
+A prompt that names a goal but no done check leaves the one doing the work to decide when it is finished. A pass-or-fail check and the proof to bring back let the requester judge the result without redoing it. A method, or a theory of the cause, gets followed rather than tested, so the prompt leaves both out, and passes on a theory only as a hypothesis. The text applies to every prompt that hands over work, not only a subagent's brief, so it belongs in your global file. The rules come from [decision 0011](https://cyber-uni.github.io/decisions/0011-goals-and-done-checks-are-settled/).
+
+Delegation's "give it the context, the why, and what done looks like" does not count as covering this subject: it names no pass-or-fail check, no proof, and nothing to leave out.
+
+This section has no retired wording, so `references/task-prompts.history.md` is empty and an existing section is compared against the current text. No harness scores this wording, so where the skill cannot tell whose words a section is, it offers you two answers instead of three.

@@ -55,14 +55,15 @@ already loads from outside the repository is not offered again, because loading 
 - **K2 harness**: see [glossary](../glossary.md#harness).
 - **K3 harness in use**: the harness the skill is running in.
 - **K4 addition**: a named section of instruction text this skill can offer. Each addition ships with its current
-  text, what counts as its subject already being covered, where it belongs, and every wording it has retired. Five
-  ship today: Delegation, List identifiers, Session scope, References as links, and Agent worktrees. Each is judged, offered, and
+  text, what counts as its subject already being covered, where it belongs, and every wording it has retired. Seven
+  ship today: Delegation, List identifiers, Session scope, References as links, Agent worktrees, Retries and
+  escalation, and Task prompts. Each is judged, offered, and
   reported on its own.
 - **K5 current text**: the text an addition offers now.
 - **K6 retired wording**: a text an addition used to offer, kept byte-identical after a revision replaced it.
 - **K7 destination**: the instruction file an addition's text belongs in, declared by the addition: the root
   `AGENTS.md` for a section about the repository, the global instruction file for one about how the agent works. All
-  five shipped additions are the second kind.
+  seven shipped additions are the second kind.
 - **K8 global instruction file**: `~/.agents/AGENTS.md`, the user-scope counterpart of the root `AGENTS.md`. A harness
   reads it only where a user-scope instruction file of its own loads it.
 - **K9 global instructions**: the instructions the agent loads from outside the repository, other than the
@@ -231,6 +232,10 @@ that revises an addition.
   pull request body, gets References as links offered. (UC1, E3)
 - **R86** An `AGENTS.md` whose only worktree guidance ignores `.claude/worktrees/`, in `.gitignore` or in a tool's
   config, gets Agent worktrees offered. (UC1, E3)
+- **R88** An `AGENTS.md` whose only subagent guidance is a rule for picking a subagent's model before it starts, such
+  as the Delegation addition, gets Retries and escalation offered. (UC1, E3)
+- **R89** An `AGENTS.md` whose only brief guidance is to give a subagent the context, the why, and what done looks
+  like, with no pass-or-fail done check, gets Task prompts offered. (UC1, E3)
 
 ### Offering an absent addition (UC1)
 
@@ -372,7 +377,7 @@ that revises an addition.
 
 ### Report (UC1 to UC4)
 
-- **R64** Every run, whichever way it went, ends in a report that names the files read, gives each of the five
+- **R64** Every run, whichever way it went, ends in a report that names the files read, gives each of the seven
   additions one verdict, distinct per verdict, with the reason, names what was offered and the destination
   recommended, and names each file written or says nothing was. (UC1, E1, E2)
 - **R84** The report gives each hand-over as an outcome, not a decline. (UC1, E58)
@@ -384,11 +389,22 @@ that revises an addition.
 - **R67** Each shipped addition states at least one shape of existing prose that counts as its subject covered; List
   identifiers also states a shape of list guidance that does not count, References as links names a
   commit-message convention as a shape that does not count, and Agent worktrees names an ignore of
-  `.claude/worktrees/` as a shape that does not count. (UC6, E41)
+  `.claude/worktrees/` as a shape that does not count; Retries and escalation names a rule for picking a
+  subagent's first model, and Task prompts a rule to give a subagent what done looks like, as shapes that do not
+  count. (UC6, E41)
 - **R87** The Agent worktrees current text directs the agent to create a git worktree outside the repository, in a
   sibling `<repo>.worktrees/` directory, branching from `HEAD` unless told otherwise; not to use a built-in worktree
   isolation that creates the worktree inside the repository; and to create a subagent's worktree that way before
   handing it the path. (UC6, E41)
+- **R90** The Retries and escalation current text directs the agent to start a fresh subagent for each task and each
+  retry, and to resume one only for state that is costly to move; to move producing work up one model step after two
+  failures of the same brief, and never to retry a rejected model; never to escalate work that judges or measures; to
+  leave the model out of agent definitions, since a pinned one bypasses that routing; and to report the model that
+  ran and any refusal of the one requested. (UC6, E41)
+- **R91** The Task prompts current text directs that every prompt handing over work, not only a subagent's brief,
+  states the goal, a done check that passes or fails, the proof to bring back, what is known, and the constraints;
+  and that it leaves out the method, and at first the theory of the cause, which it marks as a hypothesis when it
+  passes one on. (UC6, E41)
 - **R68** Each shipped addition's stale check reads that addition's own store of retired wordings. (UC6, E41)
 - **R69** A revision that replaces an addition's current text adds the outgoing wording to that addition's store,
   byte-identical to what it offered, in the same change. (UC6.2, E42, E44)
