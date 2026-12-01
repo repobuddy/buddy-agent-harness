@@ -130,6 +130,38 @@ describe('doctor command', () => {
 	})
 })
 
+describe('a subagent that pins its model', () => {
+	function fixture(agent: string): string {
+		const root = mkdtempSync(join(tmpdir(), 'buddy-agent-harness-'))
+		mkdirSync(join(root, '.claude/agents'), { recursive: true })
+		writeFileSync(join(root, '.claude/agents/reviewer.md'), `---\nname: reviewer\n${agent}description: Reviews.\n---\n`)
+		return root
+	}
+
+	async function findingsAt(root: string) {
+		const code = await run({ format: 'json', root })
+		const { findings } = JSON.parse(String(stdout.mock.calls.at(-1)?.[0])) as { findings: { problem: string }[] }
+		// The fixture trips other families too; only this family is under test.
+		return { code, findings: findings.filter(({ problem }) => problem === 'pinned-model') }
+	}
+
+	it('yields one advisory finding naming the file, and still exits 0', async () => {
+		const { code, findings } = await findingsAt(fixture('model: opus\n'))
+
+		expect(code).toBe(0)
+		expect(findings).toEqual([
+			expect.objectContaining({ path: '.claude/agents/reviewer.md', problem: 'pinned-model', severity: 'advisory' }),
+		])
+	})
+
+	it('yields none for a subagent that inherits its model or names none', async () => {
+		for (const agent of ['model: inherit\n', '']) {
+			const { findings } = await findingsAt(fixture(agent))
+			expect(findings).toEqual([])
+		}
+	})
+})
+
 describe('the references section', () => {
 	function report(): { references: unknown; findings: unknown } {
 		return JSON.parse(stdout.mock.calls.map(([value]) => String(value)).join(''))
@@ -243,8 +275,22 @@ describe('buildDoctorReport', () => {
 		// and the repair rides with it so no consumer pairs the two by position.
 		const repair = { command: 'bah init', instruction: 'run `bah init` to create the bridge' }
 		expect(report.findings).toEqual([
-			{ path: '.claude/skills', problem: 'missing', cause: '', detail: 'no bridge at this path', ...repair },
-			{ path: '.windsurf/skills', problem: 'missing', cause: '', detail: 'no bridge at this path', ...repair },
+			{
+				path: '.claude/skills',
+				problem: 'missing',
+				severity: 'error',
+				cause: '',
+				detail: 'no bridge at this path',
+				...repair,
+			},
+			{
+				path: '.windsurf/skills',
+				problem: 'missing',
+				severity: 'error',
+				cause: '',
+				detail: 'no bridge at this path',
+				...repair,
+			},
 		])
 		// Deduped on the pair, so two findings about two different paths share one entry while
 		// keeping a row each.
@@ -403,6 +449,7 @@ describe('buildDoctorReport', () => {
 			{
 				path: '.agents/skills/pdf/SKILL.md',
 				problem: 'unloadable-skill',
+				severity: 'error',
 				cause: 'missing-description',
 				detail: 'no description',
 				command: '',
@@ -411,13 +458,14 @@ describe('buildDoctorReport', () => {
 			{
 				path: 'AGENTS.local.md',
 				problem: 'unread-local-override',
+				severity: 'error',
 				cause: '',
 				detail: 'no harness reads this filename',
 				command: '',
 				instruction: 'move AGENTS.local.md to CLAUDE.local.md',
 			},
 		])
-		expect(encode(report, 'toon')).toContain('findings[2]{path,problem,cause,detail,command,instruction}:')
+		expect(encode(report, 'toon')).toContain('findings[2]{path,problem,severity,cause,detail,command,instruction}:')
 	})
 
 	it('names the harness the run is under, healthy or not', async () => {

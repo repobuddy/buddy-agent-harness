@@ -30,7 +30,7 @@ import type { DiagnoseOptions, DiagnoseResult, DoctorProblem, DoctorReport, Repa
 function diagnoseBridges(options: DiagnoseOptions): DiagnoseResult
 ```
 
-Checks every skills bridge that [`init`](/cli/init/) would create under `root`, then everything standing between a harness and `AGENTS.md`. It is the diagnosis `doctor` runs before it adds the configuration, MCP, and non-standard findings.
+Checks every skills bridge that [`init`](/cli/init/) would create under `root`, then everything standing between a harness and `AGENTS.md`. It is the diagnosis `doctor` runs before it adds the configuration, MCP, non-standard, agent worktree, and subagent findings.
 
 The harnesses checked are Claude Code and Cursor, the ones `harnesses` names, and every harness whose detection directory is present under `root`. Only harnesses that need a skills projection get a `bridges` row.
 
@@ -224,6 +224,7 @@ When there are findings, each row carries its own repair, and `help` lists each 
 type DoctorFinding = {
 	path: string
 	problem: DoctorProblem
+	severity: Severity
 	cause: UnloadableSkillCause | ''
 	detail: string
 	command: string
@@ -231,7 +232,7 @@ type DoctorFinding = {
 }
 ```
 
-One finding with its repair on the row, so a caller pairs the two without matching against `help`. Every key is always present, since an optional key would break TOON's tabular form: `cause` names which cause an `unloadable-skill` finding was raised for, `'unparsable-frontmatter'` or `'missing-description'` (`UnloadableSkillCause`), and is empty on every other finding. `command` completes the repair when run as given and is empty when no single invocation does; `instruction` is the same repair in the imperative and is always present.
+One finding with its repair on the row, so a caller pairs the two without matching against `help`. Every key is always present, since an optional key would break TOON's tabular form: `severity` is `'error'` for a fault to repair or `'advisory'` for a choice the report questions without calling it wrong (`Severity`), and never changes the exit code. `cause` names which cause an `unloadable-skill` finding was raised for, `'unparsable-frontmatter'` or `'missing-description'` (`UnloadableSkillCause`), and is empty on every other finding. `command` completes the repair when run as given and is empty when no single invocation does; `instruction` is the same repair in the imperative and is always present.
 
 ### DoctorReference
 
@@ -276,6 +277,7 @@ degraded?.repair({ file: '.claude/skills' }, 'buddy-agent-harness').command
 | --- | --- | --- |
 | `problem` | `DoctorProblem` | The finding's name |
 | `detail` | `string` | What `doctor` prints in the `findings` row for it |
+| `severity` | `'advisory'` | Set only on an advisory row; a row without it is an `error` |
 | `repair` | `(at: Locator, cli: string) => { command: string; instruction: string }` | The repair the CLI reports, for the location `at`, naming the tool as `cli` |
 | `cause` | `UnloadableSkillCause` | Which cause of an `unloadable-skill` finding the row is for; absent on every other row |
 | `skillRepair` | `(at: Locator) => string` | The repair the generated skill gives. It hands a bridge rebuild to the [`init-buddy-agent-harness` skill](/skills/init-buddy-agent-harness/) rather than `init`, since rebuilding can move skills a user wrote, and a diverged or unprotected copy to the [`repair` skill](/skills/repair/) |
@@ -293,6 +295,7 @@ type DoctorProblem =
 	| McpProblem
 	| NonstandardProblem
 	| WorktreeProblem
+	| SubagentProblem
 ```
 
 Every finding name `doctor` can report, across every section. `ConfigurationProblem` is an alias for the same union.
@@ -306,6 +309,7 @@ Every finding name `doctor` can report, across every section. `ConfigurationProb
 | `McpProblem` | `mcp-golden-unreadable`, `mcp-target-unreadable`, `mcp-unprojected`, `mcp-undeclared`, `mcp-diverged-target`, `mcp-diverged-golden`, `mcp-diverged-both`, `mcp-diverged-unknown`, `mcp-literal-secret`, `mcp-committed-secret` | [MCP Servers](/agent-configuration/mcp-servers/) |
 | `NonstandardProblem` | `nonstandard-instructions`, `nonstandard-rule`, `nonstandard-command`, `nonstandard-skill`, `nonstandard-subagent` | [Non-standard configuration findings](/cli/doctor/#non-standard-configuration-findings) |
 | `WorktreeProblem` | `worktrees-in-repository`, `worktrees-untracked`, `worktrees-self-ignored`, `worktree-base-unset` | [Agent worktree findings](/cli/doctor/#agent-worktree-findings) |
+| `SubagentProblem` | `pinned-model` | [Subagent findings](/cli/doctor/#subagent-findings) |
 
 `NonstandardProblem` is not exported by name; it is reachable only through `DoctorProblem`.
 

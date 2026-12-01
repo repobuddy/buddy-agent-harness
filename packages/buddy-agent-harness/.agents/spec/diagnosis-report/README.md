@@ -51,6 +51,8 @@ and a failure of the tool told apart from a report of faults.
 - **K8 harness**: see [glossary](../glossary.md#harness).
 - **K9 failure**: a `doctor` run called correctly that could not produce a report, as against one that produced a
   report holding findings.
+- **K10 severity**: how serious a finding is: `error` for a fault to repair, or `advisory` for a choice the report
+  questions without calling it wrong.
 
 ## Actors and goals
 
@@ -180,6 +182,11 @@ and a failure of the tool told apart from a report of faults.
   path, its fault name, a prose detail, and its own repair, the same instruction and command as that repair's entry
   in the repairs section, so a consumer pairs a finding with its repair from that finding alone; the repairs section
   stays, listing each distinct repair once (R20).
+- **R31** (UC2, E10) Every finding carries a severity, `error` or `advisory`, which a consumer reads without parsing
+  prose. A fault is `error` unless its detecting spec states it is advisory, as
+  [subagent-model](../subagent-model/README.md) does.
+- **R32** (UC5, E5, E10) A finding's severity never changes how the run ends: a report holding only advisory findings
+  and one holding errors are the same outcome as a healthy one (R26).
 - **R12** (UC2, E9, E10) The findings section holds either findings or the healthy answer, never both and never
   neither.
 - **R13** (UC2.1, E9, E10) The repairs section is present when at least one finding is reported, and absent, not
