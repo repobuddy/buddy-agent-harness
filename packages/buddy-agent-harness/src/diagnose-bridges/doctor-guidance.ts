@@ -88,6 +88,12 @@ export type WorktreeProblem =
 	| 'worktrees-self-ignored'
 	| 'worktree-base-unset'
 
+/**
+ * A subagent definition that chooses its own model. Advisory: the harness runs it as written, but a
+ * pinned model fixes the tier whatever the task needs.
+ */
+export type SubagentProblem = 'pinned-model'
+
 /** Everything `doctor` can report against, across every section. */
 export type DoctorProblem =
 	| BridgeProblem
@@ -97,6 +103,13 @@ export type DoctorProblem =
 	| McpProblem
 	| NonstandardProblem
 	| WorktreeProblem
+	| SubagentProblem
+
+/**
+ * `error` is a fault to repair; `advisory` is a choice the report questions without calling it
+ * wrong. Neither changes how the run ends.
+ */
+export type Severity = 'error' | 'advisory'
 
 /** Alias kept for callers that name the whole set rather than one section. */
 export type ConfigurationProblem = DoctorProblem
@@ -114,6 +127,8 @@ export type Repair = {
 	cause?: UnloadableSkillCause
 	/** What `doctor` prints in the `findings` row for this problem. */
 	detail: string
+	/** Set only on an advisory row; a row without it is an `error`. */
+	severity?: 'advisory'
 	/**
 	 * `at` carries the finding in parts; read fields off it rather than splitting the rendered
 	 * locator — no separator survives a server named `io.github.foo`.
@@ -654,6 +669,21 @@ const worktreeTable: Record<WorktreeProblem, RepairRow> = {
 
 export const worktreeRepairs: readonly Repair[] = repairsOf(worktreeTable)
 
+const subagentTable: Record<SubagentProblem, RepairRow> = {
+	'pinned-model': {
+		severity: 'advisory',
+		detail: 'this subagent pins a model in its frontmatter, which fixes its tier whatever the task needs',
+		repair: ({ file }) => ({
+			command: '',
+			instruction: `decide whether the subagent in ${file} needs a fixed model; if not, replace its \`model:\` with a tier, \`model-tier: top\`, \`mid\`, or \`low\`, or remove it so the caller chooses`,
+		}),
+		skillRepair: ({ file }) =>
+			`put the pin in ${file} to the user as a question — keep it, replace it with \`model-tier: top|mid|low\`, or remove it so the caller chooses; it is their call, not a fix to make`,
+	},
+}
+
+export const subagentRepairs: readonly Repair[] = repairsOf(subagentTable)
+
 /**
  * Annotated over the whole union rather than inferred, so an added problem fails to compile until
  * its section carries it. `unloadable-skill` is keyed by cause in its own table.
@@ -666,6 +696,7 @@ const doctorTable: Record<Exclude<DoctorProblem, 'unloadable-skill'>, RepairRow>
 	...mcpTable,
 	...nonstandardTable,
 	...worktreeTable,
+	...subagentTable,
 }
 
 export const doctorRepairs: readonly Repair[] = [
@@ -676,7 +707,13 @@ export const doctorRepairs: readonly Repair[] = [
 	...mcpRepairs,
 	...nonstandardRepairs,
 	...worktreeRepairs,
+	...subagentRepairs,
 ]
+
+/** How serious a finding of `problem` is; every fault without an advisory row is an `error`. */
+export function severityOf(problem: DoctorProblem): Severity {
+	return problem === 'unloadable-skill' ? 'error' : (doctorTable[problem].severity ?? 'error')
+}
 
 /**
  * The repair for one problem, and for `unloadable-skill` the one for its cause, which it cannot do
@@ -759,6 +796,8 @@ The command is read-only. It never repairs anything, so it is safe to run at any
 - \`command\` — a shell invocation that, run exactly as given, **completes** the repair.
 - \`instruction\` — the same repair in the imperative, always present and complete on its own.
 
+Every finding names its \`severity\`: \`error\` for a fault to repair, \`advisory\` for a choice the report questions without calling it wrong. Put an \`advisory\` finding to the user as a question, never act on it unasked. Neither severity changes how the command exits.
+
 An \`unloadable-skill\` finding also names its \`cause\`, \`unparsable-frontmatter\` or \`missing-description\`, since each has its own repair; \`cause\` is empty on every other finding. \`help\` lists each distinct repair once, as a summary of the findings' own.
 
 \`command\` is empty whenever no single invocation does the job, and that emptiness is the signal: act on \`instruction\` and do not assemble a command out of it. A runnable invocation quoted *inside* an \`instruction\` is not the repair either — \`diverged-both\` names \`git diff --no-index\` because the diff shows you what differs, not because running it reconciles anything. Apply the repair, then re-run \`doctor\`.
@@ -784,6 +823,7 @@ Every \`problem\` name routes to exactly one page. Load the page for the finding
 | \`references/mcp.md\` | any finding whose path is an MCP locator — **always** before acting on a credential finding |
 | \`references/nonstandard.md\` | a finding about configuration only one harness can read |
 | \`references/worktrees.md\` | a finding about where Claude Code puts agent worktrees, or what breaks them |
+| \`references/subagents.md\` | a finding about how a subagent definition chooses its model |
 | \`references/harnesses/<name>.md\` | the paths and files one named harness uses |
 
 ## Rules
@@ -1100,6 +1140,21 @@ Each is an offer, written only on approval: \`enhance\` offers the Agent worktre
 \`worktrees-untracked\` stays a backstop with the guidance in place: an agent that skips it, or a session started with \`--worktree\`, still lands under \`.claude/worktrees/\`.
 
 \`worktrees-self-ignored\` is checked for Biome only, the tool whose exclusion is confirmed to match a worktree's own files. The skill also offers to remove the same exclusion from ESLint, Prettier, knip, and TypeScript configuration, where an earlier version of the skill added it.
+`,
+		},
+		{
+			path: 'references/subagents.md',
+			content: `${generatedSkillWarning}
+
+# Subagent findings
+
+A subagent definition can name the model it runs on. Its frontmatter \`model:\` then wins over whatever the caller picked, so the subagent runs at that one tier for every task it is handed: an easy task pays for a strong model, and a hard one is held to a weak model. Nothing else reports it, because the harness runs the subagent exactly as written.
+
+${repairTable(subagentRepairs)}
+
+**Advisory, not a fault.** A pin can be deliberate: a subagent that only formats text gains nothing from a stronger model. The finding asks the question, and the repair is the user's answer. Choose a tier with \`model-tier: top\`, \`mid\`, or \`low\`, or remove the key and leave the model to the caller.
+
+\`model: inherit\` is not reported, and neither is a subagent that names no model: both leave the choice to the caller. Only the subagent locations \`doctor\` already knows, the harness directories in the non-standard page, are read.
 `,
 		},
 		...harnessRegistry.map((harness) => harnessPage(harness, initReferences.has(harness.name))),

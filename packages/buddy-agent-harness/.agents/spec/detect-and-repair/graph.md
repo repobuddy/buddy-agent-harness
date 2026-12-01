@@ -19,6 +19,7 @@ flowchart TD
   Owner -->|E16 skills bridge: a diverged or an unprotected copy| Repair
   Owner -->|E12 MCP drift needing the user's judgment| Person([Reported for a person, routed to no skill])
   Owner -->|E13 non-standard, with no portable form| Person
+  Owner -->|E19 subagent model| Person
   Owner -->|E14 global instructions| User([A step for the user in their home directory, routed to no skill])
 ```
 

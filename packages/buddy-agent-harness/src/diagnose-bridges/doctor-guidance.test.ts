@@ -23,6 +23,7 @@ import {
 	renderDoctorSkill,
 	repairFor,
 	repairSkillInvocation,
+	subagentRepairs,
 	worktreeRepairs,
 } from './doctor-guidance.ts'
 
@@ -331,6 +332,20 @@ describe('the detect-and-repair seam', () => {
 		}
 	})
 
+	// The pin may be deliberate, so no skill may act on it: the finding goes to a person as a question.
+	it('names no skill for a pinned model, in either rendering, and offers no command', () => {
+		for (const entry of subagentRepairs) {
+			const { command, instruction } = entry.repair({ file: '<path>' }, commandInvocation)
+			expect(command).toBe('')
+			for (const text of [entry.skillRepair({ file: '<path>' }), instruction]) {
+				expect(text).toContain('<path>')
+				expect(text).not.toContain(initSkillInvocation)
+				expect(text).not.toContain(repairSkillInvocation)
+				expect(text).not.toContain(enhanceSkillInvocation)
+			}
+		}
+	})
+
 	// The families must partition the table. When a sixth arrives this fails, rather than letting an
 	// exclusion-derived family quietly absorb it and assert the wrong owner for every one of its
 	// problems — which is exactly what happened when the MCP family landed.
@@ -343,6 +358,7 @@ describe('the detect-and-repair seam', () => {
 			mcpRepairs,
 			nonstandardRepairs,
 			worktreeRepairs,
+			subagentRepairs,
 		]
 		const key = (entry: { problem: string; cause?: string }) => `${entry.problem}/${entry.cause ?? ''}`
 		const counted = families.flatMap((family) => family.map(key))

@@ -7,6 +7,7 @@ import { collapseHome, displayBinPath, fail, parseHarnessOption } from '../comma
 import { type ConfigurationFinding, diagnoseConfiguration } from '../diagnose-configuration/diagnose-configuration.ts'
 import { diagnoseMcp } from '../diagnose-mcp/diagnose-mcp.ts'
 import { diagnoseNonstandard } from '../diagnose-nonstandard/diagnose-nonstandard.ts'
+import { diagnoseSubagents } from '../diagnose-subagents/diagnose-subagents.ts'
 import { diagnoseWorktrees } from '../diagnose-worktrees/diagnose-worktrees.ts'
 import { referenceLayers } from '../references/references.ts'
 import { type BridgeFinding, type DiagnoseResult, diagnoseBridges } from './diagnose-bridges.ts'
@@ -14,6 +15,8 @@ import {
 	commandInvocation,
 	type DoctorProblem,
 	type RepairAction,
+	type Severity,
+	severityOf,
 	type UnloadableSkillCause,
 } from './doctor-guidance.ts'
 import { GitBridgeState } from './git-bridge-state.ts'
@@ -29,6 +32,8 @@ export type DoctorFinding = {
 	path: string
 	/** Routed on by a caller, rather than `detail` prose. */
 	problem: DoctorProblem
+	/** `advisory` questions a choice; `error` is a fault. Neither changes the exit status. */
+	severity: Severity
 	/** Which cause an `unloadable-skill` finding was raised for; empty for every other problem. */
 	cause: UnloadableSkillCause | ''
 	detail: string
@@ -92,6 +97,7 @@ export function buildDoctorReport(
 		findings: findings.map((finding) => ({
 			path: finding.path,
 			problem: finding.problem,
+			severity: severityOf(finding.problem),
 			cause: ('cause' in finding && finding.cause) || '',
 			detail: finding.detail,
 			command: finding.repair.command,
@@ -143,6 +149,7 @@ export async function diagnoseReport(args: {
 			...diagnoseMcp({ root, git, cli: commandInvocation }),
 			...diagnoseNonstandard({ root, cli: commandInvocation }),
 			...diagnoseWorktrees({ root, git, cli: commandInvocation }),
+			...diagnoseSubagents({ root, cli: commandInvocation }),
 		]
 		const { layers: rows } = listReferences(
 			await referenceLayers({

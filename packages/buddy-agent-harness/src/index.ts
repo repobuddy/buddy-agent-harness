@@ -68,6 +68,8 @@ export type {
 	InstructionProblem,
 	McpProblem,
 	Repair,
+	Severity,
+	SubagentProblem,
 	UnloadableSkillCause,
 	WorktreeProblem,
 } from './diagnose-bridges/doctor-guidance.ts'

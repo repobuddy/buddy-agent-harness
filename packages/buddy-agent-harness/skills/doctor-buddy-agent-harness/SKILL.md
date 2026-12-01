@@ -34,6 +34,8 @@ The command is read-only. It never repairs anything, so it is safe to run at any
 - `command` — a shell invocation that, run exactly as given, **completes** the repair.
 - `instruction` — the same repair in the imperative, always present and complete on its own.
 
+Every finding names its `severity`: `error` for a fault to repair, `advisory` for a choice the report questions without calling it wrong. Put an `advisory` finding to the user as a question, never act on it unasked. Neither severity changes how the command exits.
+
 An `unloadable-skill` finding also names its `cause`, `unparsable-frontmatter` or `missing-description`, since each has its own repair; `cause` is empty on every other finding. `help` lists each distinct repair once, as a summary of the findings' own.
 
 `command` is empty whenever no single invocation does the job, and that emptiness is the signal: act on `instruction` and do not assemble a command out of it. A runnable invocation quoted *inside* an `instruction` is not the repair either — `diverged-both` names `git diff --no-index` because the diff shows you what differs, not because running it reconciles anything. Apply the repair, then re-run `doctor`.
@@ -59,6 +61,7 @@ Every `problem` name routes to exactly one page. Load the page for the finding i
 | `references/mcp.md` | any finding whose path is an MCP locator — **always** before acting on a credential finding |
 | `references/nonstandard.md` | a finding about configuration only one harness can read |
 | `references/worktrees.md` | a finding about where Claude Code puts agent worktrees, or what breaks them |
+| `references/subagents.md` | a finding about how a subagent definition chooses its model |
 | `references/harnesses/<name>.md` | the paths and files one named harness uses |
 
 ## Rules

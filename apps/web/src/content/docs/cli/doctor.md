@@ -52,11 +52,11 @@ globalInstructions[1]{harness,path,kind,status}:
 references[2]{name,tier,path,status}:
   testing,repo,~/code/acme/.agents/references/testing.md,used
   testing,user,~/.agents/references/testing.md,shadowed by repo (replace)
-findings[4]{path,problem,cause,detail,command,instruction}:
-  .claude/skills,degraded,"",expected a directory but found a regular file — checkout without core.symlinks,buddy-agent-harness init --copy --force .claude/skills,run `buddy-agent-harness init --copy --force .claude/skills` to rebuild .claude/skills as a real directory
-  .windsurf/skills,missing,"",no bridge at this path — the harness sees zero project skills,buddy-agent-harness init,run `buddy-agent-harness init` to create the bridge at .windsurf/skills
-  .gemini/settings.json,instructions-missing,"",no instruction bridge at this path — the harness reads none of AGENTS.md,"","hand .gemini/settings.json to `/buddy-agent-harness:init-buddy-agent-harness` (pnpm install: `pnpm-buddy-agent-harness-init-buddy-agent-harness`), which writes the bridge into it"
-  CLAUDE.md,instructions-shadowing,"","this file suppresses the AGENTS.md beside it — the harness reads this instead, and none of AGENTS.md","","hand CLAUDE.md to `/buddy-agent-harness:init-buddy-agent-harness` (pnpm install: `pnpm-buddy-agent-harness-init-buddy-agent-harness`), which consolidates what it says into AGENTS.md, or adds an @AGENTS.md import above it where the file has to stay"
+findings[4]{path,problem,severity,cause,detail,command,instruction}:
+  .claude/skills,degraded,error,"",expected a directory but found a regular file — checkout without core.symlinks,buddy-agent-harness init --copy --force .claude/skills,run `buddy-agent-harness init --copy --force .claude/skills` to rebuild .claude/skills as a real directory
+  .windsurf/skills,missing,error,"",no bridge at this path — the harness sees zero project skills,buddy-agent-harness init,run `buddy-agent-harness init` to create the bridge at .windsurf/skills
+  .gemini/settings.json,instructions-missing,error,"",no instruction bridge at this path — the harness reads none of AGENTS.md,"","hand .gemini/settings.json to `/buddy-agent-harness:init-buddy-agent-harness` (pnpm install: `pnpm-buddy-agent-harness-init-buddy-agent-harness`), which writes the bridge into it"
+  CLAUDE.md,instructions-shadowing,error,"","this file suppresses the AGENTS.md beside it — the harness reads this instead, and none of AGENTS.md","","hand CLAUDE.md to `/buddy-agent-harness:init-buddy-agent-harness` (pnpm install: `pnpm-buddy-agent-harness-init-buddy-agent-harness`), which consolidates what it says into AGENTS.md, or adds an @AGENTS.md import above it where the file has to stay"
 help[4]{command,instruction}:
   buddy-agent-harness init --copy --force .claude/skills,run `buddy-agent-harness init --copy --force .claude/skills` to rebuild .claude/skills as a real directory
   buddy-agent-harness init,run `buddy-agent-harness init` to create the bridge at .windsurf/skills
@@ -64,7 +64,7 @@ help[4]{command,instruction}:
   "","hand CLAUDE.md to `/buddy-agent-harness:init-buddy-agent-harness` (pnpm install: `pnpm-buddy-agent-harness-init-buddy-agent-harness`), which consolidates what it says into AGENTS.md, or adds an @AGENTS.md import above it where the file has to stay"
 ```
 
-Each finding carries its own repair on its row, in two columns. `command` is a shell invocation that runs exactly as given and **completes** the repair; `instruction` is the same repair in the imperative. `command` is empty when no single invocation does the job — the last two rows above, where the repair is the [`init-buddy-agent-harness` skill](/skills/init-buddy-agent-harness/)'s judgment and nothing in a shell does it. `cause` is set only on an `unloadable-skill` finding, which has one repair per cause. `help` lists each distinct repair once, as a summary of the rows' own.
+Each finding carries its own repair on its row, in two columns. `command` is a shell invocation that runs exactly as given and **completes** the repair; `instruction` is the same repair in the imperative. `command` is empty when no single invocation does the job — the last two rows above, where the repair is the [`init-buddy-agent-harness` skill](/skills/init-buddy-agent-harness/)'s judgment and nothing in a shell does it. `severity` is `error` for a fault to repair and `advisory` for a choice the report questions without calling it wrong; today only [`pinned-model`](#subagent-findings) is advisory. `cause` is set only on an `unloadable-skill` finding, which has one repair per cause. `help` lists each distinct repair once, as a summary of the rows' own.
 
 That emptiness is the whole point of the split: a caller can tell an executable repair from an instruction without parsing prose. A runnable invocation quoted *inside* an `instruction` is not a command either — `diverged-both` names `git diff --no-index` because the diff shows you what differs, not because running it reconciles anything.
 
@@ -117,11 +117,11 @@ references:
   testing  user     ~/.agents/references/testing.md            shadowed by repo (replace)
 
 findings:
-  path                   problem                 cause  detail                                                                                                command                                                 instruction
-  .claude/skills         degraded                       expected a directory but found a regular file — checkout without core.symlinks                        buddy-agent-harness init --copy --force .claude/skills  run `buddy-agent-harness init --copy --force .claude/skills` to rebuild .claude/skills as a real directory
-  .windsurf/skills       missing                        no bridge at this path — the harness sees zero project skills                                         buddy-agent-harness init                                run `buddy-agent-harness init` to create the bridge at .windsurf/skills
-  .gemini/settings.json  instructions-missing           no instruction bridge at this path — the harness reads none of AGENTS.md                                                                                      hand .gemini/settings.json to `/buddy-agent-harness:init-buddy-agent-harness` (pnpm install: `pnpm-buddy-agent-harness-init-buddy-agent-harness`), which writes the bridge into it
-  CLAUDE.md              instructions-shadowing         this file suppresses the AGENTS.md beside it — the harness reads this instead, and none of AGENTS.md                                                          hand CLAUDE.md to `/buddy-agent-harness:init-buddy-agent-harness` (pnpm install: `pnpm-buddy-agent-harness-init-buddy-agent-harness`), which consolidates what it says into AGENTS.md, or adds an @AGENTS.md import above it where the file has to stay
+  path                   problem                 severity  cause  detail                                                                                                command                                                 instruction
+  .claude/skills         degraded                error            expected a directory but found a regular file — checkout without core.symlinks                        buddy-agent-harness init --copy --force .claude/skills  run `buddy-agent-harness init --copy --force .claude/skills` to rebuild .claude/skills as a real directory
+  .windsurf/skills       missing                 error            no bridge at this path — the harness sees zero project skills                                         buddy-agent-harness init                                run `buddy-agent-harness init` to create the bridge at .windsurf/skills
+  .gemini/settings.json  instructions-missing    error            no instruction bridge at this path — the harness reads none of AGENTS.md                                                                                      hand .gemini/settings.json to `/buddy-agent-harness:init-buddy-agent-harness` (pnpm install: `pnpm-buddy-agent-harness-init-buddy-agent-harness`), which writes the bridge into it
+  CLAUDE.md              instructions-shadowing  error            this file suppresses the AGENTS.md beside it — the harness reads this instead, and none of AGENTS.md                                                          hand CLAUDE.md to `/buddy-agent-harness:init-buddy-agent-harness` (pnpm install: `pnpm-buddy-agent-harness-init-buddy-agent-harness`), which consolidates what it says into AGENTS.md, or adds an @AGENTS.md import above it where the file has to stay
 
 help:
   command                                                 instruction
@@ -316,9 +316,15 @@ Where a repository has a `.claude/` directory, `doctor` reports where the [git w
 
 An explicit `"fresh"` is the owner's choice and is not reported. Every finding but `worktrees-in-repository` is offered by the [`init-buddy-agent-harness` skill](/skills/init-buddy-agent-harness/). Why each one matters is on [Agent Worktrees](/agent-configuration/agent-worktrees/).
 
+## Subagent findings
+
+A subagent definition under a directory `doctor` already reads for subagents, `.claude/agents/`, can pin the model it runs on with `model:` in its frontmatter. The pin then wins over whatever the caller chose, so the subagent runs at one tier whatever the task needs. `doctor` reports each such file as `pinned-model`, with `severity` `advisory`: a pin can be deliberate, so the finding asks rather than tells.
+
+The repair has no `command` and names no skill. Keep the pin, choose a tier with `model-tier: top`, `mid`, or `low` ([decision 0014](https://cyber-uni.github.io/decisions/0014-model-tiers/)), or remove it so the caller chooses ([decision 0013](https://cyber-uni.github.io/decisions/0013-model-choice-and-escalation/)). `model: inherit` and a definition with no `model` are not reported.
+
 ## Exit codes
 
-`doctor` exits `0` even when it has findings. The diagnosis succeeded, and a non-zero code reads to an agent as "this command is broken, try something else." A `--strict` flag for CI, the one caller that genuinely wants a failing process, is not implemented yet.
+`doctor` exits `0` even when it has findings, advisory or not. The diagnosis succeeded, and a non-zero code reads to an agent as "this command is broken, try something else." A `--strict` flag for CI, the one caller that genuinely wants a failing process, is not implemented yet.
 
 It exits `1` when the diagnosis itself fails, and `2` on a usage error: an unknown option, an unknown `--harness` name (`unsupported-harness`), or a `--format` other than `toon`, `json`, or `text`. Every failure is a coded report on stdout (`error`, `code`, and `help` lines), not prose on stderr.
 
