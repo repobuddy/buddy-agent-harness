@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
+	additionRepairs,
 	bridgeRepairs,
 	commandInvocation,
 	configurationRepairs,
@@ -23,6 +24,7 @@ import {
 	renderDoctorSkill,
 	repairFor,
 	repairSkillInvocation,
+	severityOf,
 	subagentRepairs,
 	worktreeRepairs,
 } from './doctor-guidance.ts'
@@ -332,6 +334,22 @@ describe('the detect-and-repair seam', () => {
 		}
 	})
 
+	// Only `enhance` writes an offered section, and only on the owner's approval, so it is the one
+	// skill an outdated section is routed to; no command can stand in for that approval.
+	it('sends an outdated addition to the enhance skill alone, as an advisory with no command', () => {
+		for (const entry of additionRepairs) {
+			const { command, instruction } = entry.repair({ file: '<path>' }, commandInvocation)
+			expect(command).toBe('')
+			expect(severityOf(entry.problem)).toBe('advisory')
+			expect(instruction).toContain('<path>')
+			for (const text of [entry.skillRepair({ file: '<path>' }), instruction]) {
+				expect(text).toContain(enhanceSkillInvocation)
+				expect(text).not.toContain(initSkillInvocation)
+				expect(text).not.toContain(repairSkillInvocation)
+			}
+		}
+	})
+
 	// The pin may be deliberate, so no skill may act on it: the finding goes to a person as a question.
 	it('names no skill for a pinned model, in either rendering, and offers no command', () => {
 		for (const entry of subagentRepairs) {
@@ -359,6 +377,7 @@ describe('the detect-and-repair seam', () => {
 			nonstandardRepairs,
 			worktreeRepairs,
 			subagentRepairs,
+			additionRepairs,
 		]
 		const key = (entry: { problem: string; cause?: string }) => `${entry.problem}/${entry.cause ?? ''}`
 		const counted = families.flatMap((family) => family.map(key))

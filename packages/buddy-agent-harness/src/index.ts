@@ -35,6 +35,13 @@ export type {
 } from './copy-sync/copy-sync.ts'
 export { parseResolutions, SyncError, syncSkillCopies } from './copy-sync/copy-sync.ts'
 export { syncCommand } from './copy-sync/sync.command.ts'
+export type { Addition } from './diagnose-additions/additions.ts'
+export type {
+	AdditionReport,
+	AdditionStatus,
+	DiagnoseAdditionsOptions,
+} from './diagnose-additions/diagnose-additions.ts'
+export { diagnoseAdditions } from './diagnose-additions/diagnose-additions.ts'
 export type {
 	BridgeFinding,
 	BridgeKind,
@@ -60,6 +67,7 @@ export { diagnoseInstructions } from './diagnose-bridges/diagnose-instructions.t
 export type { DoctorFinding, DoctorReference, DoctorReport } from './diagnose-bridges/doctor.command.ts'
 export { buildDoctorReport, doctorCommand } from './diagnose-bridges/doctor.command.ts'
 export type {
+	AdditionProblem,
 	BridgeProblem,
 	ConfigurationFault,
 	ConfigurationProblem,

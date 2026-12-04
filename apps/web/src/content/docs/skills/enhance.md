@@ -39,7 +39,7 @@ Every run reports, whichever way it went: what it read, the verdict for each add
 
 ## Where an addition goes
 
-Each addition says where it belongs. One about the repository belongs in its `AGENTS.md`. Delegation, List identifiers, Session scope, References as links, Agent worktrees, Retries and escalation, and Task prompts all describe how the agent works, and that holds in every repository you open, so the skill recommends your global instruction file first, names this repository's `AGENTS.md` as the alternative, and asks which one to write.
+Each addition says where it belongs. One about the repository belongs in its `AGENTS.md`. Delegation, List identifiers, Session scope, References as links, Agent worktrees, Retries and escalation, Task prompts, and Automate the user's steps all describe how the agent works, and that holds in every repository you open, so the skill recommends your global instruction file first, names this repository's `AGENTS.md` as the alternative, and asks which one to write.
 
 | Destination | Reaches | Costs |
 | --- | --- | --- |
@@ -329,3 +329,29 @@ A prompt that names a goal but no done check leaves the one doing the work to de
 Delegation's "give it the context, the why, and what done looks like" does not count as covering this subject: it names no pass-or-fail check, no proof, and nothing to leave out.
 
 This section has no retired wording, so `references/task-prompts.history.md` is empty and an existing section is compared against the current text. No harness scores this wording, so where the skill cannot tell whose words a section is, it offers you two answers instead of three.
+
+### Automate the user's steps
+
+A `## Automate the user's steps` section, on doing the steps the agent can reach instead of handing them to you:
+
+```markdown wrap
+## Automate the user's steps
+
+Do every step your tools can reach, instead of telling the user to do it: a repository setting, a release tag, a merge you were authorized to make, a check that a deploy worked. You already hold the context, and you can verify the result.
+
+Ask the user's permission before anything outward-facing or hard to undo, such as pushing, merging, publishing, deleting, changing a shared setting, or sending a message in the user's name. Ask in one line that names the exact action and its target. When the harness blocks an action, ask once for a permission rule as narrow as that action, such as one command in one repository, instead of handing the step over.
+
+Leave the user only the decisions, and the steps no tool can reach, such as a login in a browser.
+
+When the work waits on CI, a deploy, or a merge queue, wait and check in the background, and report when it finishes, instead of asking the user to come back.
+```
+
+An agent often ends a task with a list of steps it could have run itself: a repository setting, a release tag, a merge it was allowed to make, a check that a deploy worked. Each one costs you a switch of context, and the agent is better placed to do it, because it holds the context and can check the result. The section has it do those steps instead.
+
+Some steps still need your yes: anything outward-facing or hard to undo. The text names them, so the agent asks before them, in one line that names the exact action. When the harness blocks a step, the agent asks once for a permission rule as narrow as that step, rather than pasting a command for you to run. What is left for you is the decisions, and the steps no tool can reach, such as a login in a browser. Work that waits on CI, a deploy, or a merge queue is watched in the background.
+
+A rule only to ask before pushing, merging, or publishing does not count as covering this subject: it says when to stop, not to keep the step. Neither does the harness's own permission configuration. The section does not change that configuration or any vendor's auto mode.
+
+[`doctor`](/cli/doctor/#addition-rows) reports this section too: whether it is in `AGENTS.md` or `~/.agents/AGENTS.md`, and whether it still carries the current wording. It compares the section with the text above, and a test holds that copy equal to the one this skill offers.
+
+This section has no retired wording, so `references/automate-user-steps.history.md` is empty and an existing section is compared against the current text. No harness scores this wording, so where the skill cannot tell whose words a section is, it offers you two answers instead of three.

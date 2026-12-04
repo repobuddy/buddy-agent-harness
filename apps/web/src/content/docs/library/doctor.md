@@ -180,6 +180,34 @@ type InstructionStatus = 'ok' | 'missing' | 'unbridged' | 'unreadable' | 'shadow
 
 The statuses are described in [Reaching AGENTS.md](/cli/doctor/#reaching-agentsmd). `shadowing` and `superseded` describe a file that suppresses `AGENTS.md`, not a missing bridge.
 
+## diagnoseAdditions
+
+```ts
+function diagnoseAdditions(options: DiagnoseAdditionsOptions): {
+	additions: AdditionReport[]
+	findings: BridgeFinding[]
+}
+```
+
+Checks whether the root `AGENTS.md` under `root` and `~/.agents/AGENTS.md` under `home` hold each `AGENTS.md` section `doctor` checks for the [`enhance` skill](/skills/enhance/), and whether each one still carries the wording that skill offers now. It reads both files and writes nothing. Only an `outdated` section raises a finding, `addition-outdated`. [Addition rows](/cli/doctor/#addition-rows) has the rules.
+
+### DiagnoseAdditionsOptions
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `root` | `string` | The repository whose `AGENTS.md` is read |
+| `home` | `string` | The home directory whose `.agents/AGENTS.md` is read |
+| `cli` | `string` | How to name this tool in the repairs |
+| `additions` | `readonly Addition[]` | Optional. The sections to check, each with its `name`, `heading`, `current` text, and `retired` wordings. Defaults to the ones `doctor` checks |
+
+### AdditionReport
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `addition` | `string` | The addition's name, such as `automate-user-steps` |
+| `path` | `string` | `AGENTS.md` or `~/.agents/AGENTS.md`, or empty when neither holds the section |
+| `status` | `AdditionStatus` | `current`, `outdated`, `edited`, or `missing` |
+
 ## buildDoctorReport
 
 ```ts
@@ -188,10 +216,11 @@ function buildDoctorReport(
 	result: DiagnoseResult,
 	configuration?: { path: string; problem: DoctorProblem; cause?: UnloadableSkillCause; detail: string; repair: { command: string; instruction: string } }[],
 	held?: DoctorReference[],
+	additions?: AdditionReport[],
 ): DoctorReport
 ```
 
-Shapes a diagnosis into the report `doctor` prints. `bin` is the path shown on the report's first line. `configuration` adds findings beyond the bridges, such as the configuration findings and the MCP findings from [`diagnoseMcp`](/library/mcp/#diagnosemcp); it defaults to `[]`. `held` is the references to list; it defaults to `[]`.
+Shapes a diagnosis into the report `doctor` prints. `bin` is the path shown on the report's first line. `configuration` adds findings beyond the bridges, such as the configuration findings and the MCP findings from [`diagnoseMcp`](/library/mcp/#diagnosemcp); it defaults to `[]`. `held` is the references to list; it defaults to `[]`. `additions` is the rows from [`diagnoseAdditions`](#diagnoseadditions); it defaults to `[]`.
 
 When there are no findings, `findings` is a sentence rather than an empty list, and `help` and `divergence` are left out:
 
@@ -212,6 +241,7 @@ When there are findings, each row carries its own repair, and `help` lists each 
 | `bridges` | `BridgeReport[]` | The skills bridges |
 | `instructions` | `InstructionReport[]` | The instruction bridges and shadowing files |
 | `globalInstructions` | `GlobalInstructionReport[]` | Whether each installed harness loads `~/.agents/AGENTS.md` |
+| `additions` | `AdditionReport[]` | Where each section `doctor` checks for the `enhance` skill stands |
 | `references` | `DoctorReference[] \| string` | The references held, or the zero sentence |
 | `divergence` | `DivergenceReport[]` | Present only when there are findings and a bridge diverged |
 | `harnessInUse` | `HarnessId \| 'unknown'` | The harness this run is under, as its environment shows it, or `'unknown'` |
@@ -310,6 +340,7 @@ Every finding name `doctor` can report, across every section. `ConfigurationProb
 | `NonstandardProblem` | `nonstandard-instructions`, `nonstandard-rule`, `nonstandard-command`, `nonstandard-skill`, `nonstandard-subagent` | [Non-standard configuration findings](/cli/doctor/#non-standard-configuration-findings) |
 | `WorktreeProblem` | `worktrees-in-repository`, `worktrees-untracked`, `worktrees-self-ignored`, `worktree-base-unset` | [Agent worktree findings](/cli/doctor/#agent-worktree-findings) |
 | `SubagentProblem` | `pinned-model` | [Subagent findings](/cli/doctor/#subagent-findings) |
+| `AdditionProblem` | `addition-outdated` | [Addition rows](/cli/doctor/#addition-rows) |
 
 `NonstandardProblem` is not exported by name; it is reachable only through `DoctorProblem`.
 

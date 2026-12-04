@@ -49,7 +49,8 @@ once it holds a finding belongs to that skill's spec.
 - **K6 rendering**: one of the two ways a repair is stated. The command rendering is what the detector reports to its
   caller. The skill rendering is what the shipped `doctor-buddy-agent-harness` skill states to an agent.
 - **K7 family**: the group of faults one detecting spec owns: skills bridges, instruction bridges, global
-  instructions, configuration, MCP drift, non-standard configuration, agent worktrees, and subagent models.
+  instructions, configuration, MCP drift, non-standard configuration, agent worktrees, subagent models, and
+  additions.
 - **K8 owner**: the repairing skill a finding's skill rendering sends it to, or no skill, when the repair is work for
   a person.
 - **K9 bridge**: what a harness that cannot read the canonical configuration is given instead: a skills projection,
@@ -180,6 +181,8 @@ once it holds a finding belongs to that skill's spec.
 - **R33** (UC1, E18) Both renderings of the fault for an agent worktree inside the repository name the `enhance`
   skill, and neither names the `init-buddy-agent-harness` skill or the `repair` skill.
 - **R31** (UC1, E14) No rendering of a global-instructions fault names a skill.
+- **R35** (UC1, E20) Both renderings of the fault for an outdated addition name the `enhance` skill, and neither
+  names the `init-buddy-agent-harness` skill or the `repair` skill: only `enhance` writes an addition.
 - **R34** (UC1, E19) No rendering of a subagent-model fault names a skill: whether a pinned model stays is the owner's
   choice.
 - **R24** (UC1, E12, E13, E14) A consumer reports a finding whose skill rendering names no skill for a
@@ -207,7 +210,8 @@ None.
   [global-instructions](../global-instructions/README.md),
   [configuration-diagnosis](../configuration-diagnosis/README.md),
   [nonstandard-configuration](../nonstandard-configuration/README.md),
-  [worktree-diagnosis](../worktree-diagnosis/README.md), [subagent-model](../subagent-model/README.md), and
+  [worktree-diagnosis](../worktree-diagnosis/README.md), [subagent-model](../subagent-model/README.md),
+  [addition-diagnosis](../addition-diagnosis/README.md), and
   [mcp-diagnosis](../mcp-diagnosis/README.md).
 - [mcp-projection](../mcp-projection/README.md) and [mcp-reconcile](../mcp-reconcile/README.md): the two directions an
   MCP repair copies in.

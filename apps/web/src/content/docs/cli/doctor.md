@@ -49,6 +49,8 @@ instructions[2]{harness,path,kind,status}:
   claude-code,CLAUDE.md,file,shadowing
 globalInstructions[1]{harness,path,kind,status}:
   claude-code,~/.claude/CLAUDE.md,import,ok
+additions[1]{addition,path,status}:
+  automate-user-steps,~/.agents/AGENTS.md,current
 references[2]{name,tier,path,status}:
   testing,repo,~/code/acme/.agents/references/testing.md,used
   testing,user,~/.agents/references/testing.md,shadowed by repo (replace)
@@ -64,7 +66,7 @@ help[4]{command,instruction}:
   "","hand CLAUDE.md to `/buddy-agent-harness:init-buddy-agent-harness` (pnpm install: `pnpm-buddy-agent-harness-init-buddy-agent-harness`), which consolidates what it says into AGENTS.md, or adds an @AGENTS.md import above it where the file has to stay"
 ```
 
-Each finding carries its own repair on its row, in two columns. `command` is a shell invocation that runs exactly as given and **completes** the repair; `instruction` is the same repair in the imperative. `command` is empty when no single invocation does the job — the last two rows above, where the repair is the [`init-buddy-agent-harness` skill](/skills/init-buddy-agent-harness/)'s judgment and nothing in a shell does it. `severity` is `error` for a fault to repair and `advisory` for a choice the report questions without calling it wrong; today only [`pinned-model`](#subagent-findings) is advisory. `cause` is set only on an `unloadable-skill` finding, which has one repair per cause. `help` lists each distinct repair once, as a summary of the rows' own.
+Each finding carries its own repair on its row, in two columns. `command` is a shell invocation that runs exactly as given and **completes** the repair; `instruction` is the same repair in the imperative. `command` is empty when no single invocation does the job — the last two rows above, where the repair is the [`init-buddy-agent-harness` skill](/skills/init-buddy-agent-harness/)'s judgment and nothing in a shell does it. `severity` is `error` for a fault to repair and `advisory` for a choice the report questions without calling it wrong; today only [`pinned-model`](#subagent-findings) and [`addition-outdated`](#addition-rows) are advisory. `cause` is set only on an `unloadable-skill` finding, which has one repair per cause. `help` lists each distinct repair once, as a summary of the rows' own.
 
 That emptiness is the whole point of the split: a caller can tell an executable repair from an instruction without parsing prose. A runnable invocation quoted *inside* an `instruction` is not a command either — `diverged-both` names `git diff --no-index` because the diff shows you what differs, not because running it reconciles anything.
 
@@ -88,6 +90,8 @@ instructions[1]{harness,path,kind,status}:
   gemini-cli,.gemini/settings.json,settings-entry,ok
 globalInstructions[1]{harness,path,kind,status}:
   claude-code,~/.claude/CLAUDE.md,import,ok
+additions[1]{addition,path,status}:
+  automate-user-steps,"",missing
 references: 0 references — no layer outside the plugin tier holds one
 findings: 0 problems found — all 3 bridges resolve and the configuration around them is current
 ```
@@ -321,6 +325,19 @@ An explicit `"fresh"` is the owner's choice and is not reported. Every finding b
 A subagent definition under a directory `doctor` already reads for subagents, `.claude/agents/`, can pin the model it runs on with `model:` in its frontmatter. The pin then wins over whatever the caller chose, so the subagent runs at one tier whatever the task needs. `doctor` reports each such file as `pinned-model`, with `severity` `advisory`: a pin can be deliberate, so the finding asks rather than tells.
 
 The repair has no `command` and names no skill. Keep the pin, choose a tier with `model-tier: top`, `mid`, or `low` ([decision 0014](https://cyber-uni.github.io/decisions/0014-model-tiers/)), or remove it so the caller chooses ([decision 0013](https://cyber-uni.github.io/decisions/0013-model-choice-and-escalation/)). `model: inherit` and a definition with no `model` are not reported.
+
+## Addition rows
+
+The [`enhance` skill](/skills/enhance/) offers sections for `AGENTS.md` and writes each only on your approval. For the ones `doctor` checks, today [Automate the user's steps](/skills/enhance/#automate-the-users-steps), `additions` says whether the section is there and whether it still carries the wording `enhance` offers now. It reads the root `AGENTS.md` and `~/.agents/AGENTS.md`, the two files `enhance` writes to, and gives a row for each one that holds the section.
+
+| Status | Meaning |
+| --- | --- |
+| `current` | The section is the wording `enhance` offers now. Only whitespace and the apostrophe's form may differ. |
+| `outdated` | The section is a wording `enhance` has since retired. |
+| `edited` | The section is neither, which may be your own words. Whose words they are is `enhance`'s judgment, not `doctor`'s. |
+| `missing` | Neither file holds the section. The row's `path` is empty. |
+
+Only `outdated` raises a finding, `addition-outdated`, with `severity` `advisory`. Its repair has no `command` and names the `enhance` skill, which shows the current wording and replaces the section only on your approval. `missing` and `edited` raise nothing: whether a repository carries a section, and in whose words, is your choice.
 
 ## Exit codes
 

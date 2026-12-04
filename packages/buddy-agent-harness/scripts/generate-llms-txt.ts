@@ -67,6 +67,8 @@ const libraryPages: Record<string, string | null> = {
 	'./cli.ts': 'library/init',
 	'./copy-sync/copy-sync.ts': 'library/init',
 	'./copy-sync/sync.command.ts': 'library/init',
+	'./diagnose-additions/additions.ts': 'library/doctor',
+	'./diagnose-additions/diagnose-additions.ts': 'library/doctor',
 	'./diagnose-bridges/diagnose-bridges.ts': 'library/doctor',
 	'./diagnose-bridges/diagnose-global-instructions.ts': 'library/doctor',
 	'./diagnose-bridges/diagnose-instructions.ts': 'library/doctor',

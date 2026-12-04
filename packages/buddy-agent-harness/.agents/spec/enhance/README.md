@@ -55,15 +55,14 @@ already loads from outside the repository is not offered again, because loading 
 - **K2 harness**: see [glossary](../glossary.md#harness).
 - **K3 harness in use**: the harness the skill is running in.
 - **K4 addition**: a named section of instruction text this skill can offer. Each addition ships with its current
-  text, what counts as its subject already being covered, where it belongs, and every wording it has retired. Seven
+  text, what counts as its subject already being covered, where it belongs, and every wording it has retired. Eight
   ship today: Delegation, List identifiers, Session scope, References as links, Agent worktrees, Retries and
-  escalation, and Task prompts. Each is judged, offered, and
-  reported on its own.
+  escalation, Task prompts, and Automate the user's steps. Each is judged, offered, and reported on its own.
 - **K5 current text**: the text an addition offers now.
 - **K6 retired wording**: a text an addition used to offer, kept byte-identical after a revision replaced it.
 - **K7 destination**: the instruction file an addition's text belongs in, declared by the addition: the root
   `AGENTS.md` for a section about the repository, the global instruction file for one about how the agent works. All
-  seven shipped additions are the second kind.
+  eight shipped additions are the second kind.
 - **K8 global instruction file**: `~/.agents/AGENTS.md`, the user-scope counterpart of the root `AGENTS.md`. A harness
   reads it only where a user-scope instruction file of its own loads it.
 - **K9 global instructions**: the instructions the agent loads from outside the repository, other than the
@@ -234,6 +233,8 @@ that revises an addition.
   config, gets Agent worktrees offered. (UC1, E3)
 - **R88** An `AGENTS.md` whose only subagent guidance is a rule for picking a subagent's model before it starts, such
   as the Delegation addition, gets Retries and escalation offered. (UC1, E3)
+- **R92** An `AGENTS.md` whose only guidance on the user's steps is a rule to ask before pushing, merging, or
+  publishing gets Automate the user's steps offered. (UC1, E3)
 - **R89** An `AGENTS.md` whose only brief guidance is to give a subagent the context, the why, and what done looks
   like, with no pass-or-fail done check, gets Task prompts offered. (UC1, E3)
 
@@ -377,7 +378,7 @@ that revises an addition.
 
 ### Report (UC1 to UC4)
 
-- **R64** Every run, whichever way it went, ends in a report that names the files read, gives each of the seven
+- **R64** Every run, whichever way it went, ends in a report that names the files read, gives each of the eight
   additions one verdict, distinct per verdict, with the reason, names what was offered and the destination
   recommended, and names each file written or says nothing was. (UC1, E1, E2)
 - **R84** The report gives each hand-over as an outcome, not a decline. (UC1, E58)
@@ -390,8 +391,8 @@ that revises an addition.
   identifiers also states a shape of list guidance that does not count, References as links names a
   commit-message convention as a shape that does not count, and Agent worktrees names an ignore of
   `.claude/worktrees/` as a shape that does not count; Retries and escalation names a rule for picking a
-  subagent's first model, and Task prompts a rule to give a subagent what done looks like, as shapes that do not
-  count. (UC6, E41)
+  subagent's first model, Task prompts a rule to give a subagent what done looks like, and Automate the user's
+  steps a rule only to ask before pushing, merging, or publishing, as shapes that do not count. (UC6, E41)
 - **R87** The Agent worktrees current text directs the agent to create a git worktree outside the repository, in a
   sibling `<repo>.worktrees/` directory, branching from `HEAD` unless told otherwise; not to use a built-in worktree
   isolation that creates the worktree inside the repository; and to create a subagent's worktree that way before
@@ -405,6 +406,15 @@ that revises an addition.
   states the goal, a done check that passes or fails, the proof to bring back, what is known, and the constraints;
   and that it leaves out the method, and at first the theory of the cause, which it marks as a hypothesis when it
   passes one on. (UC6, E41)
+- **R93** The Automate the user's steps current text directs the agent to do every step its tools can reach instead of
+  telling the user to do it; to ask the user's permission, in one line naming the exact action and its target,
+  before anything outward-facing or hard to undo, and names such actions; when the harness blocks an action, to ask
+  once for a permission rule as narrow as that action instead of handing the step over; to leave the user only
+  decisions and the steps no tool can reach; and to wait on CI, a deploy, or a merge queue in the background and
+  report when it finishes. (UC6, E41)
+- **R94** The Automate the user's steps current text is the text `doctor` compares a present section against
+  ([addition-diagnosis](../addition-diagnosis/README.md) R10), and a revision that retires it adds the outgoing
+  wording to the retired wordings `doctor` reads, in the same change. (UC6.2, E42)
 - **R68** Each shipped addition's stale check reads that addition's own store of retired wordings. (UC6, E41)
 - **R69** A revision that replaces an addition's current text adds the outgoing wording to that addition's store,
   byte-identical to what it offered, in the same change. (UC6.2, E42, E44)
