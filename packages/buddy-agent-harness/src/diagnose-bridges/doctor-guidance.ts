@@ -94,6 +94,12 @@ export type WorktreeProblem =
  */
 export type SubagentProblem = 'pinned-model'
 
+/**
+ * An `AGENTS.md` section the `enhance` skill offers that carries a wording it has retired. Advisory:
+ * the section still says what it said when the owner approved it.
+ */
+export type AdditionProblem = 'addition-outdated'
+
 /** Everything `doctor` can report against, across every section. */
 export type DoctorProblem =
 	| BridgeProblem
@@ -104,6 +110,7 @@ export type DoctorProblem =
 	| NonstandardProblem
 	| WorktreeProblem
 	| SubagentProblem
+	| AdditionProblem
 
 /**
  * `error` is a fault to repair; `advisory` is a choice the report questions without calling it
@@ -684,6 +691,22 @@ const subagentTable: Record<SubagentProblem, RepairRow> = {
 
 export const subagentRepairs: readonly Repair[] = repairsOf(subagentTable)
 
+const additionTable: Record<AdditionProblem, RepairRow> = {
+	'addition-outdated': {
+		severity: 'advisory',
+		detail:
+			'this file carries a section the enhance skill offers, in a wording the skill has since retired, so it lacks what the current wording added',
+		repair: ({ file }) => ({
+			command: '',
+			instruction: `run ${enhanceSkillRef}, which shows the current wording of the section in ${file} and replaces it only on the owner's approval`,
+		}),
+		skillRepair: () =>
+			`run ${enhanceSkillRef}, which offers the current wording and replaces the section only on approval`,
+	},
+}
+
+export const additionRepairs: readonly Repair[] = repairsOf(additionTable)
+
 /**
  * Annotated over the whole union rather than inferred, so an added problem fails to compile until
  * its section carries it. `unloadable-skill` is keyed by cause in its own table.
@@ -697,6 +720,7 @@ const doctorTable: Record<Exclude<DoctorProblem, 'unloadable-skill'>, RepairRow>
 	...nonstandardTable,
 	...worktreeTable,
 	...subagentTable,
+	...additionTable,
 }
 
 export const doctorRepairs: readonly Repair[] = [
@@ -708,6 +732,7 @@ export const doctorRepairs: readonly Repair[] = [
 	...nonstandardRepairs,
 	...worktreeRepairs,
 	...subagentRepairs,
+	...additionRepairs,
 ]
 
 /** How serious a finding of `problem` is; every fault without an advisory row is an `error`. */
@@ -791,6 +816,8 @@ The command is read-only. It never repairs anything, so it is safe to run at any
 
 \`globalInstructions\` is the same question one level up: whether each harness installed for this user loads \`${globalFile}\` through its own user-scope file, with a \`status\` of \`ok\`, \`missing\`, \`unbridged\`, \`overridden\`, or \`cannot-load-file\` for a harness that keeps its user rules outside a file. No harness reads that file by itself, so text placed there reaches only the harnesses whose row is \`ok\`. The rows are there whether or not the file exists; a finding is raised only when it exists and goes unread. \`harnessInUse\` names the harness this run is under, or \`unknown\` when the environment cannot tell, so you can answer for that harness's row.
 
+\`additions\` says where each \`AGENTS.md\` section that \`doctor\` checks for the \`enhance\` skill stands, today Automate the user's steps: the file it is in, \`AGENTS.md\` or \`${globalFile}\`, and a \`status\` of \`current\`, \`outdated\`, \`edited\`, or \`missing\`. Only \`outdated\` raises a finding; \`missing\` and \`edited\` are the owner's choice, so never write the section yourself.
+
 \`findings\` explains each problem and carries more than the sections above: the configuration, MCP, and non-standard findings have no section of their own, because they are about files rather than about bridges. Each finding carries its own repair on its row, in two columns:
 
 - \`command\` — a shell invocation that, run exactly as given, **completes** the repair.
@@ -824,6 +851,7 @@ Every \`problem\` name routes to exactly one page. Load the page for the finding
 | \`references/nonstandard.md\` | a finding about configuration only one harness can read |
 | \`references/worktrees.md\` | a finding about where Claude Code puts agent worktrees, or what breaks them |
 | \`references/subagents.md\` | a finding about how a subagent definition chooses its model |
+| \`references/additions.md\` | any \`additions\` row, or a finding about a section the \`enhance\` skill offers |
 | \`references/harnesses/<name>.md\` | the paths and files one named harness uses |
 
 ## Rules
@@ -1155,6 +1183,28 @@ ${repairTable(subagentRepairs)}
 **Advisory, not a fault.** A pin can be deliberate: a subagent that only formats text gains nothing from a stronger model. The finding asks the question, and the repair is the user's answer. Choose a tier with \`model-tier: top\`, \`mid\`, or \`low\`, or remove the key and leave the model to the caller.
 
 \`model: inherit\` is not reported, and neither is a subagent that names no model: both leave the choice to the caller. Only the subagent locations \`doctor\` already knows, the harness directories in the non-standard page, are read.
+`,
+		},
+		{
+			path: 'references/additions.md',
+			content: `${generatedSkillWarning}
+
+# Addition rows and findings
+
+The \`enhance\` skill offers sections for \`AGENTS.md\` and writes each only on the owner's approval. For the ones listed in \`additions\`, \`doctor\` reports whether the section is there and whether it still carries the wording \`enhance\` offers now. It reads the root \`AGENTS.md\` and \`${globalFile}\`, the two files \`enhance\` writes to, and reports a row for each one that holds the section.
+
+| Status | What it means |
+| --- | --- |
+| \`current\` | the section is the wording \`enhance\` offers now, with only whitespace changed |
+| \`outdated\` | the section is a wording \`enhance\` has since retired, and raises the finding below |
+| \`edited\` | the section is neither, which may be the owner's own words; \`enhance\` judges whose they are |
+| \`missing\` | neither file holds the section, and the row's \`path\` is empty |
+
+${repairTable(additionRepairs)}
+
+**Advisory, not a fault.** An outdated section still says what it said when the owner approved it. \`missing\` and \`edited\` raise no finding at all: whether a repository carries a section is the owner's choice. When the owner asks for one, hand it to ${enhanceSkillRef}, which shows the text and writes it only on approval.
+
+Automate the user's steps tells the agent to run the steps its tools can reach instead of handing them to the user, and to ask permission in one line for anything outward-facing or hard to undo.
 `,
 		},
 		...harnessRegistry.map((harness) => harnessPage(harness, initReferences.has(harness.name))),

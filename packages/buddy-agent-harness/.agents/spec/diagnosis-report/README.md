@@ -169,11 +169,13 @@ and a failure of the tool told apart from a report of faults.
 ### Sections
 
 - **R6** (UC2, E5) Every report holds a section for each of: the executable that produced it, the skills bridges, the
-  instruction bridges, the user-scope global instructions, the references, and the findings.
+  instruction bridges, the user-scope global instructions, the additions, the references, and the findings.
 - **R7** (UC2, E5) The skills bridges and the instruction bridges are reported in two separate sections, so a
   consumer reads a row of either without knowing the other's vocabulary.
 - **R8** (UC2, E5) The global-instructions section is present on every report, holds no row when no harness is
   installed for the user, and its rows are not counted in the healthy answer.
+- **R33** (UC2, E5) The additions section is present on every report, holds at least one row for each addition
+  [addition-diagnosis](../addition-diagnosis/README.md) checks, and its rows are not counted in the healthy answer.
 - **R9** (UC2.1, E9) When no family finds a fault, the findings section holds the healthy answer, which states that
   zero problems were found and how many bridges resolve, counting skills bridges and instruction bridges as one
   number, and is never an empty list.
@@ -246,5 +248,6 @@ None.
 - [entry-point](../entry-point/README.md): the report reached as a value, and how a run's outcome is returned.
 - [references](../references/README.md): the tiers and statuses the references section carries.
 - [global-instructions](../global-instructions/README.md): the rows of the global-instructions section.
+- [addition-diagnosis](../addition-diagnosis/README.md): the rows of the additions section.
 - AXI §5 backs the healthy answer: a zero stated with its context keeps an agent from re-running with other flags to
   confirm that an empty section meant nothing was wrong.

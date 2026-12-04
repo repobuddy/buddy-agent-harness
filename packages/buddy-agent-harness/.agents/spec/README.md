@@ -43,6 +43,7 @@ where the behavior branches. Each spec stands alone, with its own IDs; an ID suc
 | [`nonstandard-configuration/`](./nonstandard-configuration/README.md) | Agent configuration only one harness can read is reported |
 | [`worktree-diagnosis/`](./worktree-diagnosis/README.md) | Agent worktrees a repository leaves unaccounted for are reported |
 | [`subagent-model/`](./subagent-model/README.md) | Every subagent definition that pins its model is reported as advisory |
+| [`addition-diagnosis/`](./addition-diagnosis/README.md) | Whether each `AGENTS.md` section `doctor` checks for `enhance` is present and current is reported |
 | [`mcp-diagnosis/`](./mcp-diagnosis/README.md) | Drift between the golden MCP server set and each harness copy is reported |
 
 ### Correcting it

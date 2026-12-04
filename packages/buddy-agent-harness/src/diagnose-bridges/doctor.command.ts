@@ -4,6 +4,7 @@ import { command, t } from 'clibuilder'
 import { result } from 'clibuilder/axi'
 import { listReferences, type ReferenceListLayerRow } from 'cyber-agentkit'
 import { collapseHome, displayBinPath, fail, parseHarnessOption } from '../command-output/command-output.ts'
+import { type AdditionReport, diagnoseAdditions } from '../diagnose-additions/diagnose-additions.ts'
 import { type ConfigurationFinding, diagnoseConfiguration } from '../diagnose-configuration/diagnose-configuration.ts'
 import { diagnoseMcp } from '../diagnose-mcp/diagnose-mcp.ts'
 import { diagnoseNonstandard } from '../diagnose-nonstandard/diagnose-nonstandard.ts'
@@ -46,6 +47,11 @@ export type DoctorReport = {
 	globalInstructions: DiagnoseResult['globalInstructions']
 	harnessInUse: DiagnoseResult['harnessInUse']
 	/**
+	 * Where each `AGENTS.md` section `doctor` checks for the `enhance` skill stands; a row each, so
+	 * `missing` is reported rather than left out.
+	 */
+	additions: AdditionReport[]
+	/**
 	 * References the managed, project, and user tiers hold, with the status `reference list` gives;
 	 * reported rather than diagnosed, since a reference is a choice, not a fault.
 	 */
@@ -68,6 +74,7 @@ export function buildDoctorReport(
 	result: DiagnoseResult,
 	configuration: ConfigurationFinding[] = [],
 	held: DoctorReference[] = [],
+	additions: AdditionReport[] = [],
 ): DoctorReport {
 	const findings: (BridgeFinding | ConfigurationFinding)[] = [...result.findings, ...configuration]
 	const references = held.length ? held : '0 references — no layer outside the plugin tier holds one'
@@ -81,6 +88,7 @@ export function buildDoctorReport(
 			instructions: result.instructions,
 			globalInstructions: result.globalInstructions,
 			harnessInUse: result.harnessInUse,
+			additions,
 			references,
 			findings: `0 problems found — ${bridges} and the configuration around them is current`,
 		}
@@ -92,6 +100,7 @@ export function buildDoctorReport(
 		instructions: result.instructions,
 		globalInstructions: result.globalInstructions,
 		harnessInUse: result.harnessInUse,
+		additions,
 		references,
 		...(result.divergence.length ? { divergence: result.divergence } : {}),
 		findings: findings.map((finding) => ({
@@ -144,12 +153,14 @@ export async function diagnoseReport(args: {
 			env: process.env,
 		})
 		const git = new GitBridgeState(root)
+		const additions = diagnoseAdditions({ root, home, cli: commandInvocation })
 		const configuration = [
 			...diagnoseConfiguration({ root, git, cli: commandInvocation }),
 			...diagnoseMcp({ root, git, cli: commandInvocation }),
 			...diagnoseNonstandard({ root, cli: commandInvocation }),
 			...diagnoseWorktrees({ root, git, cli: commandInvocation }),
 			...diagnoseSubagents({ root, cli: commandInvocation }),
+			...additions.findings,
 		]
 		const { layers: rows } = listReferences(
 			await referenceLayers({
@@ -164,7 +175,7 @@ export async function diagnoseReport(args: {
 		const held = rows
 			.filter(({ tier }) => tier !== 'plugin')
 			.map(({ name, tier, path, outcome }) => ({ name, tier, path: collapseHome(home, path), status: outcome }))
-		return buildDoctorReport(displayBinPath(home, process.argv[1]), diagnosis, configuration, held)
+		return buildDoctorReport(displayBinPath(home, process.argv[1]), diagnosis, configuration, held, additions.additions)
 	} catch (error) {
 		return fail(error, 'Harness diagnosis failed.')
 	}

@@ -5,6 +5,7 @@ import { encode, type Format } from 'clibuilder/axi'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { collapseHome, displayBinPath } from '../command-output/command-output.ts'
 import { runCommand } from '../command-output/run-command.test-helper.ts'
+import { automateUserSteps } from '../diagnose-additions/additions.ts'
 import { type DiagnoseResult, diagnoseBridges } from './diagnose-bridges.ts'
 import { buildDoctorReport, doctorCommand } from './doctor.command.ts'
 
@@ -162,6 +163,37 @@ describe('a subagent that pins its model', () => {
 	})
 })
 
+describe('the additions section', () => {
+	async function rowsAt(root: string) {
+		const code = await run({ format: 'json', root })
+		const { additions } = JSON.parse(String(stdout.mock.calls.at(-1)?.[0])) as {
+			additions: { addition: string; path: string; status: string }[]
+		}
+		// The global file is the real home's here; only the repository's own file is under test.
+		return { code, rows: additions.filter(({ path }) => path !== '~/.agents/AGENTS.md') }
+	}
+
+	it("reports a current Automate the user's steps section in AGENTS.md, and exits 0", async () => {
+		const root = mkdtempSync(join(tmpdir(), 'buddy-agent-harness-'))
+		writeFileSync(join(root, 'AGENTS.md'), `# Repo\n\n${automateUserSteps.current}\n`)
+
+		const { code, rows } = await rowsAt(root)
+
+		expect(code).toBe(0)
+		expect(rows).toEqual([{ addition: 'automate-user-steps', path: 'AGENTS.md', status: 'current' }])
+	})
+
+	it('reports an edited section without raising a finding', async () => {
+		const root = mkdtempSync(join(tmpdir(), 'buddy-agent-harness-'))
+		writeFileSync(join(root, 'AGENTS.md'), "## Automate the user's steps\n\nDo it all.\n")
+
+		const { rows } = await rowsAt(root)
+
+		expect(rows).toEqual([{ addition: 'automate-user-steps', path: 'AGENTS.md', status: 'edited' }])
+		expect(String(stdout.mock.calls.at(-1)?.[0])).not.toContain('addition-outdated')
+	})
+})
+
 describe('the references section', () => {
 	function report(): { references: unknown; findings: unknown } {
 		return JSON.parse(stdout.mock.calls.map(([value]) => String(value)).join(''))
@@ -228,6 +260,7 @@ describe('buildDoctorReport', () => {
 			instructions: [],
 			globalInstructions: [],
 			harnessInUse: 'unknown',
+			additions: [],
 			references: '0 references — no layer outside the plugin tier holds one',
 			findings: '0 problems found — the 1 bridge resolves and the configuration around them is current',
 		})
