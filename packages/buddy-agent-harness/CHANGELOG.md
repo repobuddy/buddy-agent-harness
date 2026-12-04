@@ -1,5 +1,29 @@
 # buddy-agent-harness
 
+## 2.2.0
+
+### Minor Changes
+
+- 06864da: `doctor` now reports a subagent that pins its model. A definition under `.claude/agents/` whose frontmatter sets `model:` to anything but `inherit` gets a `pinned-model` finding. A pinned model fixes the subagent's tier whatever the task needs. The repair has no command and names no skill: keep the pin, choose a tier with `model-tier: top`, `mid`, or `low`, or remove it so the caller chooses.
+  
+  Every finding row now carries a `severity` column, between `problem` and `cause`. It is `error` for a fault to repair and `advisory` for a choice the report questions, and only `pinned-model` is advisory so far. A consumer that reads the TOON findings table by column position has to account for the new column. `doctor` still exits `0` with findings of either severity. The library exports the `Severity` and `SubagentProblem` types.
+- 27027ef: `enhance` offers an eighth `AGENTS.md` addition, and `doctor` reports whether it is in place.
+  
+  - `## Automate the user's steps` has the agent do every step its tools can reach instead of handing it to the user. It asks permission, in one line naming the exact action, before anything outward-facing or hard to undo, and the text names those actions. When the harness blocks a step, it asks once for a narrow permission rule. It leaves the user only decisions and the steps no tool can reach, and waits on CI, deploys, and merge queues in the background. Like every addition, it is written only on the owner's approval.
+  - `doctor` reports a new `additions` section, one row per file that holds the section, with a `status` of `current`, `outdated`, `edited`, or `missing`. Only `outdated` raises a finding, `addition-outdated`, which is advisory and routes to `enhance`. The library exports `diagnoseAdditions`, and `buildDoctorReport` takes the rows as a fifth argument.
+- 3c7cc7b: The `enhance` skill now offers two more additions, bringing it to seven.
+  
+  - `## Retries and escalation` says what happens when a subagent's work fails. Each task and each retry gets a fresh subagent, unless it holds state that is costly to move. Producing work moves up one model step after two failures of the same brief, and a refused model is not asked for again. Judging and measuring work keeps its model. Agent definitions pin no model, and the report names the model that actually ran. The text names no model or vendor.
+  - `## Task prompts` says what every prompt that hands over work states: the goal, a done check that passes or fails, the proof to bring back, what is known, and the constraints. It leaves out the method and, at first, the theory of the cause.
+  
+  Both are gated like the others: offered only where the merged instructions do not already cover the subject, recommended for the owner's global instruction file, and written only on approval. Their history files start empty, and no harness scores either wording yet.
+
+### Patch Changes
+
+- 65e0742: The skill forwarders are rebuilt with universal-plugin 0.24.2. When a forwarder falls back to the published package, it now runs `npx -y --prefix=<forwarder folder>`, so the fallback works from the root of a pnpm workspace that has the package as a nested dependency instead of failing with `<bin>: not found`.
+- cfab17d: The skill scripts that forward to a CLI now run `npx` with `--prefix` set to the script's own folder. Before, inside a pnpm workspace where a nested project depends on the same package, `npx` took that copy as installed, skipped the download, and then failed to find its bin. The forwarders also no longer warn that a dependency's build output is older than `src/` when that dependency is an installed copy rather than a development checkout. They are regenerated with universal-plugin 0.24.2.
+- 232dc02: `llms.txt` now lists the `reference` subcommands that `cyber-agentkit` 2.16 added: `advise`, `uses`, `audit` (deprecated), `defaults`, and `register`. Each links to the `reference` CLI page. The `reference` command already ran them; only the shipped map of the command tree was missing them.
+
 ## 2.1.0
 
 ### Minor Changes
