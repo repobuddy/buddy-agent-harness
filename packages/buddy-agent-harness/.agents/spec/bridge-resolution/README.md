@@ -77,7 +77,7 @@ another family's finding. Each finding carries the repair this spec states for i
 - **Extensions**:
   - UC1.1 The canonical skills directory does not exist: reported once, before the bridges, and the bridges are
     still inspected.
-  - UC1.2 Nothing is at the bridge path.
+  - UC1.2 Nothing is at the bridge path. With no skill folder in `.agents/skills`, the bridge is left out instead.
   - UC1.3 A regular file sits at the bridge path.
   - UC1.4 A symlink lands somewhere other than the canonical skills directory, or on a target that no longer exists.
   - UC1.5 A copy differs from the canonical skills directory, and the side that moved is known, or both moved.
@@ -112,14 +112,19 @@ another family's finding. Each finding carries the repair this spec states for i
 - R1 In every run, `doctor` leaves the repository's files and git index unchanged, whatever bridges it finds. (UC2)
 - R2 When `.agents/skills` is not a directory, the run reports exactly one finding that the canonical skills
   directory is missing, ordered before every bridge finding. (UC1, E1)
-- R3 When `.agents/skills` is not a directory, every checked harness's bridge is still inspected and listed. (UC1, E2)
+- R3 When `.agents/skills` is not a directory, every checked harness's bridge is still inspected and listed, except an
+  absent one (R29). (UC1, E2)
 - R4 The checked harnesses are Claude Code, Cursor, every harness the caller names, and every harness whose
   detection directory is present in the repository. (UC1, E2, E3)
 - R5 A harness the caller names is checked even when the repository holds no directory for it, so its absent bridge
   is reported missing. (UC1, E5, E6)
 - R6 A checked harness that reads `.agents/skills` natively is not listed and raises no bridge finding. (UC1, E4)
-- R7 When nothing is at a checked harness's bridge path, the bridge is listed as absent and a missing-bridge finding
-  names that path. (UC1, E6)
+- R7 When nothing is at a checked harness's bridge path and `.agents/skills` holds at least one skill folder, the
+  bridge is listed as absent and a missing-bridge finding names that path. (UC1, E6, E20)
+- R29 When nothing is at a checked harness's bridge path and `.agents/skills` holds no skill folder, or is not a
+  directory, the bridge is not listed and raises no finding: a bridge over no skills gains nothing, and the owner may
+  have removed it on purpose. A `.gitkeep` is not a skill folder. A bridge that exists is listed whatever the
+  directory holds. (UC1.2, E21)
 - R8 When a regular file sits at a bridge path, the bridge is listed as a file that does not resolve, and a
   degraded-bridge finding names that path, with a repair that rebuilds the bridge as a copy of `.agents/skills`.
   (UC1, E7)

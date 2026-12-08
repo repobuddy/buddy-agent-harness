@@ -12,6 +12,15 @@ function skillNames(skillsDirectory: string): string[] {
 		.sort()
 }
 
+/** Read-only: an absent directory holds none, and a `.gitkeep` is not a skill. */
+export function holdsSkills(skillsDirectory: string): boolean {
+	try {
+		return skillNames(skillsDirectory).length > 0
+	} catch {
+		return false
+	}
+}
+
 function pathOccupied(path: string): boolean {
 	try {
 		lstatSync(path)
@@ -130,16 +139,19 @@ export function projectSkills({
 	copy,
 	force,
 }: ProjectSkillsOptions): ProjectSkillsResult {
-	const projections = projectionsOf(root, harnesses)
+	// A bridge nobody has made over a directory with no skills gains nothing, and may have been
+	// removed on purpose; one that exists is kept and checked like any other.
+	const every = projectionsOf(root, harnesses)
+	const projections = holdsSkills(canonicalSkills) ? every : every.filter(({ target }) => pathOccupied(target))
 
 	const named = Array.isArray(force) ? force : []
 	// An unmatched force target is a typo, not a narrower run — ignoring it would misattribute the
 	// conflict error it was meant to avoid.
-	const unknown = named.filter((given) => !projections.some(({ target }) => namesTarget(root, target, given)))
+	const unknown = named.filter((given) => !every.some(({ target }) => namesTarget(root, target, given)))
 	if (unknown.length) {
 		throw new Error(
 			`No skill target matches:\n${unknown.map((given) => `- ${given}`).join('\n')}\n` +
-				`Targets for the enabled harnesses:\n${projections.map(({ target }) => `- ${relative(root, target)}`).join('\n')}`,
+				`Targets for the enabled harnesses:\n${every.map(({ target }) => `- ${relative(root, target)}`).join('\n')}`,
 		)
 	}
 
