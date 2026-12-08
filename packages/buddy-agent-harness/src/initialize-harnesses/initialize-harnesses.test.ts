@@ -195,6 +195,30 @@ describe('initializeHarnesses', () => {
 		expect(() => initializeHarnesses({ root: conflictingRoot })).toThrow(/\.claude\/skills/)
 	})
 
+	// harness-init R53
+	it('creates no projection while the canonical directory holds no skill folder', () => {
+		const root = mkdtempSync(join(tmpdir(), 'buddy-agent-harness-'))
+
+		const result = initializeHarnesses({ root })
+
+		expect(result.linked).toEqual([])
+		expect(existsSync(join(root, '.claude'))).toBe(false)
+	})
+
+	it('keeps a projection that already exists over a directory holding no skill folder', () => {
+		const root = mkdtempSync(join(tmpdir(), 'buddy-agent-harness-'))
+		mkdirSync(join(root, '.claude'), { recursive: true })
+		symlinkSync('../.agents/skills', join(root, '.claude', 'skills'))
+
+		expect(initializeHarnesses({ root }).linked).toEqual(['claude-code'])
+	})
+
+	it('still names a target the run would not create when asked to replace it', () => {
+		const root = mkdtempSync(join(tmpdir(), 'buddy-agent-harness-'))
+
+		expect(() => initializeHarnesses({ root, force: ['.claude/skills'] })).not.toThrow()
+	})
+
 	it('scaffolds the canonical directory even when no skills exist', () => {
 		const root = mkdtempSync(join(tmpdir(), 'buddy-agent-harness-'))
 

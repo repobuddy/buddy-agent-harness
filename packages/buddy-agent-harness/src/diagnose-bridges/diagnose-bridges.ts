@@ -2,7 +2,7 @@ import { lstatSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { detectHarness, type HarnessId } from 'cyber-agentkit'
 import { type HarnessName, selectHarnesses } from '../harness-registry/harness-registry.ts'
-import { linksTo } from '../skill-projection/skill-projection.ts'
+import { holdsSkills, linksTo } from '../skill-projection/skill-projection.ts'
 import { diagnoseGlobalInstructions, type GlobalInstructionReport } from './diagnose-global-instructions.ts'
 import { diagnoseInstructions, type InstructionReport } from './diagnose-instructions.ts'
 import { filesUnder } from './directory-files.ts'
@@ -151,6 +151,7 @@ export function diagnoseBridges({ root, harnesses: preferred = [], cli, home, en
 		.map((harness) => ({ name: harness.name, skillsDirectory: harness.project.skillsDirectory }))
 		.filter((harness): harness is { name: HarnessName; skillsDirectory: string } => Boolean(harness.skillsDirectory))
 
+	const hasSkills = holdsSkills(canonical)
 	const bridges: BridgeReport[] = []
 	const divergence: DivergenceReport[] = []
 	const findings: BridgeFinding[] = []
@@ -167,6 +168,9 @@ export function diagnoseBridges({ root, harnesses: preferred = [], cli, home, en
 
 	for (const harness of bridged) {
 		const path = harness.skillsDirectory
+		// Mirrors `init`: an absent bridge over no skills is not a fault, and listing it as missing
+		// would ask for a link that gains nothing.
+		if (!hasSkills && pathState(join(root, path)) === 'missing') continue
 		const inspection = inspect(join(root, path), path, canonical, git)
 		bridges.push({ harness: harness.name, path, kind: inspection.kind, status: inspection.status })
 		if (inspection.direction) divergence.push({ path, direction: inspection.direction })

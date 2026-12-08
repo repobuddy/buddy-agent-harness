@@ -155,6 +155,28 @@ describe('diagnoseBridges', () => {
 		expect(result.bridges[0]).toMatchObject({ kind: 'symlink', status: 'stale' })
 	})
 
+	// bridge-resolution R29
+	it('lists no absent bridge and raises no finding while .agents/skills holds no skill folder', () => {
+		const root = repository()
+		rmSync(join(root, '.agents', 'skills', 'review'), { recursive: true })
+		writeFileSync(join(root, '.agents', 'skills', '.gitkeep'), '')
+
+		const result = diagnoseBridges({ root, cli })
+
+		expect(result.bridges).toEqual([])
+		expect(result.findings).toEqual([])
+	})
+
+	it('still lists a bridge that exists over a directory holding no skill folder', () => {
+		const root = repository()
+		rmSync(join(root, '.agents', 'skills', 'review'), { recursive: true })
+		link(root, '.claude/skills')
+
+		expect(diagnoseBridges({ root, cli }).bridges).toEqual([
+			{ harness: 'claude-code', path: '.claude/skills', kind: 'symlink', status: 'ok' },
+		])
+	})
+
 	it('reports a missing canonical directory once, before the bridges', () => {
 		const root = mkdtempSync(join(tmpdir(), 'buddy-agent-harness-doctor-'))
 

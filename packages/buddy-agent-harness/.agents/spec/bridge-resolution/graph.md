@@ -11,7 +11,9 @@ flowchart TD
   D1 -->|E3: yes| D2{Checked harness needs a bridge?}
   D2 -->|E4: reads it natively| O2[Not listed, no finding]
   D2 -->|E5: yes| D3{What is at the bridge path?}
-  D3 -->|E6: nothing| O3[Listed absent, missing-bridge finding]
+  D3 -->|E6: nothing| D8{Canonical directory holds a skill folder?}
+  D8 -->|E20: yes| O3[Listed absent, missing-bridge finding]
+  D8 -->|E21: no| O11[Not listed, no finding]
   D3 -->|E7: a regular file| O4[Listed as a file, degraded-bridge finding]
   D3 -->|E8: a symlink| D4{Lands on the canonical directory?}
   D4 -->|E9: yes| OK[Listed resolving, no finding]

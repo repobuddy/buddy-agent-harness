@@ -211,7 +211,11 @@ waits for the user to pick a side.
 - R1 (UC1, E2) Run from any directory of a Git repository, including a nested package of a monorepo, the command
   works on the repository root: the canonical skills directory and every projection it touches are at that root.
 - R2 (UC1, E11) After a successful run, the projection of every non-native enabled harness resolves to the canonical
-  skills directory, so every canonical skill is reachable through it.
+  skills directory, so every canonical skill is reachable through it. R53 is the exception.
+- R53 (UC1, E11) A run over a canonical skills directory that holds no skill folder, `.gitkeep` aside, creates no
+  projection: a bridge at a path with nothing on it stays absent, so one the owner removed on purpose is not
+  recreated. A projection already there is kept and handled as usual. [bridge-resolution](../bridge-resolution/README.md)
+  R29 is the matching rule for `doctor`.
 - R3 (UC1, E3) A native enabled harness gets nothing written for it.
 - R4 (UC1, E11) A link projection names its target relative to its own location, except on a platform whose only
   available link form takes an absolute target.
