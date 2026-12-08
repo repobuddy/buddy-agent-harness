@@ -1,0 +1,35 @@
+packages/buddy-agent-harness/.agents/spec/harness-init/README.md
+  s_b664325d77525b::t_aa4bd880cfd7a2 214-218
+packages/buddy-agent-harness/src/diagnose-bridges/diagnose-bridges.ts
+  s_b664325d77525b::t_1af5c7d53aafcb 5,154,171-173
+packages/buddy-agent-harness/src/skill-projection/skill-projection.ts
+  s_b664325d77525b::t_1af5c7d53aafcb 15-23,142-145,150,154
+packages/buddy-agent-harness/skills/init-buddy-agent-harness/SKILL.md
+  s_b664325d77525b::t_6838fe0b97849c 93
+.changeset/skip-bridge-without-skills.md
+  s_b664325d77525b::t_6838fe0b97849c 1-5
+packages/buddy-agent-harness/src/initialize-harnesses/initialize-harnesses.test.ts
+  s_b664325d77525b::t_a5fa73312d358e 198-221
+packages/buddy-agent-harness/.agents/spec/bridge-resolution/graph.md
+  s_b664325d77525b::t_aa4bd880cfd7a2 14-16
+packages/buddy-agent-harness/src/diagnose-bridges/diagnose-bridges.test.ts
+  s_b664325d77525b::t_a5fa73312d358e 158-179
+packages/buddy-agent-harness/.agents/spec/bridge-resolution/README.md
+  s_b664325d77525b::t_aa4bd880cfd7a2 80,115-116,122-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "38e9e5158821508b2db63818c05ecda200872024",
+  "prompts": {},
+  "sessions": {
+    "s_b664325d77525b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "df4b7002-7e0b-4671-9eb1-f60739142e9e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
