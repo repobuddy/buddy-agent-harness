@@ -201,8 +201,8 @@ importers:
         specifier: ^2.3.1
         version: 2.7.0(@biomejs/biome@2.6.9)
       cyber-sdd:
-        specifier: 0.7.3
-        version: 0.7.3
+        specifier: 0.8.0
+        version: 0.8.0
       husky:
         specifier: ^9.1.7
         version: 9.1.7
@@ -1814,8 +1814,8 @@ packages:
       clibuilder:
         optional: true
 
-  cyber-sdd@0.7.3:
-    resolution: {integrity: sha512-6xHg3GNMMT8dZ2d8XF+BMfKGAUjLwXmebHZ0QDWb8seXlWUWFvyU0o7yoXYq4XnRXbOM3khEv0nVSfAi0UJlhg==}
+  cyber-sdd@0.8.0:
+    resolution: {integrity: sha512-Lic2i+sMIhCNOM+TLEgsKyb1bSqhnrY+6UK229ggc1N/5qMZWrWwfIhFHuzDhRJeRdpz4t1clvAmUn3YpF8Hng==}
     engines: {node: '>=22.11'}
     hasBin: true
 
@@ -1880,6 +1880,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -4616,7 +4617,7 @@ snapshots:
     optionalDependencies:
       clibuilder: 12.4.1(js-yaml@4.3.2)
 
-  cyber-sdd@0.7.3: {}
+  cyber-sdd@0.8.0: {}
 
   debug@4.4.3:
     dependencies:
