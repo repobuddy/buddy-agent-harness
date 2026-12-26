@@ -2,7 +2,8 @@ import { unified } from '@astrojs/markdown-remark'
 import starlight from '@astrojs/starlight'
 import { defineConfig } from 'astro/config'
 
-const base = process.env.NODE_ENV === 'development' ? '/' : '/buddy-agent-harness'
+// A PR preview builds under its own base, passed in SITE_BASE. The main deploy sets none.
+const base = process.env.NODE_ENV === 'development' ? '/' : (process.env.SITE_BASE ?? '/buddy-agent-harness')
 
 /**
  * Astro does not prepend `base` to absolute links written in Markdown, so a
