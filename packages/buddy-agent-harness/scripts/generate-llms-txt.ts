@@ -147,7 +147,7 @@ function text(value: unknown, what: string): string {
 function siteUrl(): string {
 	const config = readFileSync(join(webRoot, 'astro.config.mjs'), 'utf8')
 	const site = /\bsite:\s*'([^']+)'/.exec(config)?.[1]
-	const base = /\bconst base\s*=[^\n]*:\s*'([^']+)'/.exec(config)?.[1]
+	const base = /\bconst base\s*=[^\n]*:\s*\(?(?:process\.env\.SITE_BASE \?\? )?'([^']+)'/.exec(config)?.[1]
 	if (!site || !base) fail('could not read `site` and the production `base` from apps/web/astro.config.mjs')
 	return `${site.replace(/\/$/, '')}/${base.replace(/^\/|\/$/g, '')}/`
 }
