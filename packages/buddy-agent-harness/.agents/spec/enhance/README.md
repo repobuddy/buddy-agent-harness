@@ -48,10 +48,10 @@ already loads from outside the repository is not offered again, because loading 
   harness that matches them.
 - **N10 Remembering earlier runs.** The skill keeps no record of what it offered or what was declined; the
   repository's current state is the whole input.
-- **N14 Running a retrospective.** Reading what happened in use, keeping a learnings inbox, challenging each candidate
-  lesson, proposing it in its cheapest durable form, keeping the decision record, and deciding when a retrospective is
-  due are the `retro` skill's, in the [self-improve](https://github.com/cyber-uni/self-improve) plugin, and so is
-  scheduling a run outside a session. The Retrospectives addition only tells the agent when to check and where to turn.
+- **N14 Running a reflection.** Reading what happened in use, keeping a learnings inbox, challenging each candidate
+  lesson, proposing it in its cheapest durable form, keeping the decision record, and deciding when a reflection is
+  due are the `reflect` skill's, in the [self-improve](https://github.com/cyber-uni/self-improve) plugin, and so is
+  scheduling a run outside a session. The Reflections addition only tells the agent when to check and where to turn.
 
 ## Key terms
 
@@ -61,7 +61,7 @@ already loads from outside the repository is not offered again, because loading 
 - **K4 addition**: a named section of instruction text this skill can offer. Each addition ships with its current
   text, what counts as its subject already being covered, where it belongs, and every wording it has retired. Nine
   ship today: Delegation, List identifiers, Session scope, References as links, Agent worktrees, Retries and
-  escalation, Task prompts, Automate the user's steps, and Retrospectives. Each is judged, offered, and reported on its
+  escalation, Task prompts, Automate the user's steps, and Reflections. Each is judged, offered, and reported on its
   own.
 - **K5 current text**: the text an addition offers now.
 - **K6 retired wording**: a text an addition used to offer, kept byte-identical after a revision replaced it.
@@ -95,8 +95,8 @@ already loads from outside the repository is not offered again, because loading 
   against a fixed set of tasks. A harness for one addition does not score another.
 - **K18 hand over**: give the owner a text or a step and the file it belongs in, without writing that file. A hand-over
   is an outcome, not a decline.
-- **K19 retrospective**: a run of the `retro` skill of the [self-improve](https://github.com/cyber-uni/self-improve)
-  plugin (N14). That skill decides whether a retrospective is due, and what the agent does when one is: say so, offer to
+- **K19 reflection**: a run of the `reflect` skill of the [self-improve](https://github.com/cyber-uni/self-improve)
+  plugin (N14). That skill decides whether a reflection is due, and what the agent does when one is: say so, offer to
   start it, or nothing. It decides from the owner's setting and its own record of the last run.
 
 ## Actors and goals
@@ -245,8 +245,8 @@ that revises an addition.
   publishing gets Automate the user's steps offered. (UC1, E3)
 - **R89** An `AGENTS.md` whose only brief guidance is to give a subagent the context, the why, and what done looks
   like, with no pass-or-fail done check, gets Task prompts offered. (UC1, E3)
-- **R95** An `AGENTS.md` whose only guidance on retrospectives is a rule to write each lesson or correction straight
-  into an instruction file, or into a learnings file, gets Retrospectives offered. (UC1, E3)
+- **R95** An `AGENTS.md` whose only guidance on reflections is a rule to write each lesson or correction straight
+  into an instruction file, or into a learnings file, gets Reflections offered. (UC1, E3)
 
 ### Offering an absent addition (UC1)
 
@@ -285,7 +285,7 @@ that revises an addition.
   withholds that one only. (UC1, X1)
 - **R23** A run in a repository from which a section approved on an earlier run has been deleted offers that addition
   again, exactly as a run that never offered it would. (UC1.8, X1)
-- **R100** An offer of Retrospectives where the self-improve `retro` skill is not installed for the harness in use
+- **R100** An offer of Reflections where the self-improve `reflect` skill is not installed for the harness in use
   names that plugin as the one to install with it. (UC1, X1)
 
 ### Already current (UC2)
@@ -404,7 +404,7 @@ that revises an addition.
   commit-message convention as a shape that does not count, and Agent worktrees names an ignore of
   `.claude/worktrees/` as a shape that does not count; Retries and escalation names a rule for picking a
   subagent's first model, Task prompts a rule to give a subagent what done looks like, Automate the user's
-  steps a rule only to ask before pushing, merging, or publishing, and Retrospectives a rule to write lessons
+  steps a rule only to ask before pushing, merging, or publishing, and Reflections a rule to write lessons
   straight into an instruction file, as shapes that do not count. (UC6, E41)
 - **R87** The Agent worktrees current text directs the agent to create a git worktree outside the repository, in a
   sibling `<repo>.worktrees/` directory, branching from `HEAD` unless told otherwise; not to use a built-in worktree
@@ -428,11 +428,11 @@ that revises an addition.
 - **R94** The Automate the user's steps current text is the text `doctor` compares a present section against
   ([addition-diagnosis](../addition-diagnosis/README.md) R10), and a revision that retires it adds the outgoing
   wording to the retired wordings `doctor` reads, in the same change. (UC6.2, E42)
-- **R98** The Retrospectives current text directs the agent, when it finishes a task for the user, to check through the
-  `retro` skill of the self-improve plugin whether a retrospective is due and, when one is, to do what that skill's
+- **R98** The Reflections current text directs the agent, when it finishes a task for the user, to check through the
+  `reflect` skill of the self-improve plugin whether a reflection is due and, when one is, to do what that skill's
   setting says: say so, offer to start it, or nothing; to skip that check in a run with no user; to leave a lesson it
-  notices for a retrospective rather than write it into an instruction file or skill itself, unless the user asks for
-  that change; and, where the `retro` skill is not available, to say so rather than run a retrospective of its own.
+  notices for a reflection rather than write it into an instruction file or skill itself, unless the user asks for
+  that change; and, where the `reflect` skill is not available, to say so rather than run a reflection of its own.
   (UC6, E41)
 - **R68** Each shipped addition's stale check reads that addition's own store of retired wordings. (UC6, E41)
 - **R69** A revision that replaces an addition's current text adds the outgoing wording to that addition's store,
@@ -462,8 +462,8 @@ None.
   harness loads the global instruction file; [`worktree-diagnosis`](../worktree-diagnosis/README.md) owns reporting
   unaccounted agent worktrees, and sends a worktree it finds inside the repository here; [`agent-worktree-settings`](../agent-worktree-settings/README.md) owns offering the
   settings that account for them; [`repair`](../repair/README.md) owns correcting what is present and wrong.
-- [self-improve](https://github.com/cyber-uni/self-improve): the plugin whose `retro` skill owns running a retrospective
+- [self-improve](https://github.com/cyber-uni/self-improve): the plugin whose `reflect` skill owns running a reflection
   (N14, K19).
-- Rationale for the Retrospectives addition: the research topic
+- Rationale for the Reflections addition: the research topic
   [agent-self-improvement](../../../../../.research/agent-self-improvement/conclusion.md), verdict items 8 to 11.
 - [AGENTS.md](https://agents.md/): the open instruction format every addition is written into.
