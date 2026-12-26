@@ -1,5 +1,15 @@
 # buddy-agent-harness
 
+## 2.3.0
+
+### Minor Changes
+
+- ce10684: `enhance` offers a new Reflections addition for `AGENTS.md`. It tells the agent, when it finishes a task for the user, to check through the `reflect` skill of the [self-improve](https://github.com/cyber-uni/self-improve) plugin whether a reflection is due and do what that skill's setting says; to leave a lesson it notices for a reflection rather than write it into an instruction file or skill itself; and, where that skill is not available, to say so. Where it is not installed, the offer names self-improve as the plugin to install with it. An `AGENTS.md` whose only such guidance writes each lesson straight into an instruction file or a learnings file still gets it offered.
+
+### Patch Changes
+
+- 38e9e51: `doctor` no longer reports the skills bridge, such as `.claude/skills`, as missing while `.agents/skills` holds no skill folder, and `init` no longer creates it. A `.gitkeep` does not count as a skill. A bridge that already exists is still listed and checked, and one is reported missing and created again as soon as the first skill folder appears.
+
 ## 2.2.0
 
 ### Minor Changes
