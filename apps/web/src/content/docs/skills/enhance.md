@@ -39,7 +39,7 @@ Every run reports, whichever way it went: what it read, the verdict for each add
 
 ## Where an addition goes
 
-Each addition says where it belongs. One about the repository belongs in its `AGENTS.md`. Delegation, List identifiers, Session scope, References as links, Agent worktrees, Retries and escalation, Task prompts, Automate the user's steps, and Reflections all describe how the agent works, and that holds in every repository you open, so the skill recommends your global instruction file first, names this repository's `AGENTS.md` as the alternative, and asks which one to write.
+Each addition says where it belongs. One about the repository belongs in its `AGENTS.md`. Delegation, List identifiers, Session scope, References as links, Agent worktrees, Retries and escalation, Task prompts, Automate the user's steps, Reflections, and Tools over instructions all describe how the agent works, and that holds in every repository you open, so the skill recommends your global instruction file first, names this repository's `AGENTS.md` as the alternative, and asks which one to write.
 
 | Destination | Reaches | Costs |
 | --- | --- | --- |
@@ -377,3 +377,23 @@ The check runs when a task for you ends, not on a timer, because no scheduler wo
 A rule to write each lesson or correction straight into an instruction file, or into a learnings file, does not count as covering this subject: it is the loop this section replaces.
 
 This section has no retired wording, so `references/reflections.history.md` is empty and an existing section is compared against the current text. No harness scores this wording, so where the skill cannot tell whose words a section is, it offers you two answers instead of three.
+
+### Tools over instructions
+
+A `## Tools over instructions` section, on what the agent does before it writes a rule down:
+
+```markdown wrap
+## Tools over instructions
+
+Before adding an instruction, check whether a script, lint rule, hook, or test can enforce it; if so, propose that instead.
+```
+
+An agent told "always do X from now on" tends to add a line to an instruction file. The file grows, every session pays for it, and the rule still depends on the agent following it. A script, lint rule, hook, or test enforces the rule for everyone and costs no context. The section has the agent propose one instead, and leaves building it to your answer. It applies only where an instruction is about to be added, so it sits beside [Reflections](#reflections): a lesson still waits for a reflection, and an approved change that would be a line can become a tool.
+
+The wording was chosen by blind runs of Claude Sonnet 5.6 against no text and against a longer wording that also had the agent build the tool and delete superseded instructions. On the second set of requests, with the rule for winning fixed beforehand, the agent proposed a tool in place of adding a line in 16 of 24 runs with this text, and 4 of 24 without it. The longer wording was not measurably better. Neither wording moved two requests that hooks could enforce, running the tests before a commit and following a commit message convention: no run in any arm proposed a tool for either. The requests, counts, and limits are recorded on [buddy-agent-harness#394](https://github.com/repobuddy/buddy-agent-harness/issues/394).
+
+[`doctor`](/cli/doctor/#addition-rows) reports this section too, and compares it with the text above.
+
+A rule to run the linter, the tests, or a formatter does not count as covering this subject: it uses tools that exist, and says nothing about the next rule.
+
+This section has no retired wording, so `references/tools-over-instructions.history.md` is empty and an existing section is compared against the current text. No harness scores this wording, so where the skill cannot tell whose words a section is, it offers you two answers instead of three.
