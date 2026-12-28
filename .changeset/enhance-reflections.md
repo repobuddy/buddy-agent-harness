@@ -1,5 +1,0 @@
----
-"buddy-agent-harness": minor
----
-
-`enhance` offers a new Reflections addition for `AGENTS.md`. It tells the agent, when it finishes a task for the user, to check through the `reflect` skill of the [self-improve](https://github.com/cyber-uni/self-improve) plugin whether a reflection is due and do what that skill's setting says; to leave a lesson it notices for a reflection rather than write it into an instruction file or skill itself; and, where that skill is not available, to say so. Where it is not installed, the offer names self-improve as the plugin to install with it. An `AGENTS.md` whose only such guidance writes each lesson straight into an instruction file or a learnings file still gets it offered.
