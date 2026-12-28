@@ -26,5 +26,15 @@ When the work waits on CI, a deploy, or a merge queue, wait and check in the bac
 	retired: [],
 }
 
+/** Held equal to `skills/enhance/references/tools-over-instructions.md` by a test. */
+export const toolsOverInstructions: Addition = {
+	name: 'tools-over-instructions',
+	heading: 'Tools over instructions',
+	current: `## Tools over instructions
+
+Before adding an instruction, check whether a script, lint rule, hook, or test can enforce it; if so, propose that instead.`,
+	retired: [],
+}
+
 /** The additions `doctor` reports on. The others are judged by the `enhance` skill alone. */
-export const reportedAdditions: readonly Addition[] = [automateUserSteps]
+export const reportedAdditions: readonly Addition[] = [automateUserSteps, toolsOverInstructions]

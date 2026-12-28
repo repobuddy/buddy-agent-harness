@@ -18,3 +18,5 @@ The `enhance` skill offers sections for `AGENTS.md` and writes each only on the 
 **Advisory, not a fault.** An outdated section still says what it said when the owner approved it. `missing` and `edited` raise no finding at all: whether a repository carries a section is the owner's choice. When the owner asks for one, hand it to `/buddy-agent-harness:enhance` (pnpm install: `pnpm-buddy-agent-harness-enhance`), which shows the text and writes it only on approval.
 
 Automate the user's steps tells the agent to run the steps its tools can reach instead of handing them to the user, and to ask permission in one line for anything outward-facing or hard to undo.
+
+Tools over instructions tells the agent, before it adds an instruction, to check whether a script, lint rule, hook, or test can enforce it, and to propose that instead.

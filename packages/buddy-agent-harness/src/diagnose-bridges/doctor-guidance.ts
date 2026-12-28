@@ -816,7 +816,7 @@ The command is read-only. It never repairs anything, so it is safe to run at any
 
 \`globalInstructions\` is the same question one level up: whether each harness installed for this user loads \`${globalFile}\` through its own user-scope file, with a \`status\` of \`ok\`, \`missing\`, \`unbridged\`, \`overridden\`, or \`cannot-load-file\` for a harness that keeps its user rules outside a file. No harness reads that file by itself, so text placed there reaches only the harnesses whose row is \`ok\`. The rows are there whether or not the file exists; a finding is raised only when it exists and goes unread. \`harnessInUse\` names the harness this run is under, or \`unknown\` when the environment cannot tell, so you can answer for that harness's row.
 
-\`additions\` says where each \`AGENTS.md\` section that \`doctor\` checks for the \`enhance\` skill stands, today Automate the user's steps: the file it is in, \`AGENTS.md\` or \`${globalFile}\`, and a \`status\` of \`current\`, \`outdated\`, \`edited\`, or \`missing\`. Only \`outdated\` raises a finding; \`missing\` and \`edited\` are the owner's choice, so never write the section yourself.
+\`additions\` says where each \`AGENTS.md\` section that \`doctor\` checks for the \`enhance\` skill stands, today Automate the user's steps and Tools over instructions: the file it is in, \`AGENTS.md\` or \`${globalFile}\`, and a \`status\` of \`current\`, \`outdated\`, \`edited\`, or \`missing\`. Only \`outdated\` raises a finding; \`missing\` and \`edited\` are the owner's choice, so never write the section yourself.
 
 \`findings\` explains each problem and carries more than the sections above: the configuration, MCP, and non-standard findings have no section of their own, because they are about files rather than about bridges. Each finding carries its own repair on its row, in two columns:
 
@@ -1205,6 +1205,8 @@ ${repairTable(additionRepairs)}
 **Advisory, not a fault.** An outdated section still says what it said when the owner approved it. \`missing\` and \`edited\` raise no finding at all: whether a repository carries a section is the owner's choice. When the owner asks for one, hand it to ${enhanceSkillRef}, which shows the text and writes it only on approval.
 
 Automate the user's steps tells the agent to run the steps its tools can reach instead of handing them to the user, and to ask permission in one line for anything outward-facing or hard to undo.
+
+Tools over instructions tells the agent, before it adds an instruction, to check whether a script, lint rule, hook, or test can enforce it, and to propose that instead.
 `,
 		},
 		...harnessRegistry.map((harness) => harnessPage(harness, initReferences.has(harness.name))),

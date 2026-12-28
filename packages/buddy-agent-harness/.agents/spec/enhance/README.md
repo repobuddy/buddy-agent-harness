@@ -59,15 +59,15 @@ already loads from outside the repository is not offered again, because loading 
 - **K2 harness**: see [glossary](../glossary.md#harness).
 - **K3 harness in use**: the harness the skill is running in.
 - **K4 addition**: a named section of instruction text this skill can offer. Each addition ships with its current
-  text, what counts as its subject already being covered, where it belongs, and every wording it has retired. Nine
+  text, what counts as its subject already being covered, where it belongs, and every wording it has retired. Ten
   ship today: Delegation, List identifiers, Session scope, References as links, Agent worktrees, Retries and
-  escalation, Task prompts, Automate the user's steps, and Reflections. Each is judged, offered, and reported on its
+  escalation, Task prompts, Automate the user's steps, Reflections, and Tools over instructions. Each is judged, offered, and reported on its
   own.
 - **K5 current text**: the text an addition offers now.
 - **K6 retired wording**: a text an addition used to offer, kept byte-identical after a revision replaced it.
 - **K7 destination**: the instruction file an addition's text belongs in, declared by the addition: the root
   `AGENTS.md` for a section about the repository, the global instruction file for one about how the agent works. All
-  nine shipped additions are the second kind.
+  ten shipped additions are the second kind.
 - **K8 global instruction file**: `~/.agents/AGENTS.md`, the user-scope counterpart of the root `AGENTS.md`. A harness
   reads it only where a user-scope instruction file of its own loads it.
 - **K9 global instructions**: the instructions the agent loads from outside the repository, other than the
@@ -247,6 +247,8 @@ that revises an addition.
   like, with no pass-or-fail done check, gets Task prompts offered. (UC1, E3)
 - **R95** An `AGENTS.md` whose only guidance on reflections is a rule to write each lesson or correction straight
   into an instruction file, or into a learnings file, gets Reflections offered. (UC1, E3)
+- **R101** An `AGENTS.md` whose only guidance on tools is a rule to run the linter, the tests, or a formatter gets
+  Tools over instructions offered. (UC1, E3)
 
 ### Offering an absent addition (UC1)
 
@@ -399,13 +401,14 @@ that revises an addition.
 
 - **R66** No addition's current text names a model, vendor, or version, and a candidate whose text does is rejected
   with the model, vendor, or version named as the cause. (UC6.1, E40)
-- **R96** Each shipped addition states at least one shape of existing prose that counts as its subject covered; List
+- **R102** Each shipped addition states at least one shape of existing prose that counts as its subject covered; List
   identifiers also states a shape of list guidance that does not count, References as links names a
   commit-message convention as a shape that does not count, and Agent worktrees names an ignore of
   `.claude/worktrees/` as a shape that does not count; Retries and escalation names a rule for picking a
   subagent's first model, Task prompts a rule to give a subagent what done looks like, Automate the user's
-  steps a rule only to ask before pushing, merging, or publishing, and Reflections a rule to write lessons
-  straight into an instruction file, as shapes that do not count. (UC6, E41)
+  steps a rule only to ask before pushing, merging, or publishing, Reflections a rule to write lessons
+  straight into an instruction file, and Tools over instructions a rule to run the linter, the tests, or a
+  formatter, as shapes that do not count. (UC6, E41)
 - **R87** The Agent worktrees current text directs the agent to create a git worktree outside the repository, in a
   sibling `<repo>.worktrees/` directory, branching from `HEAD` unless told otherwise; not to use a built-in worktree
   isolation that creates the worktree inside the repository; and to create a subagent's worktree that way before
@@ -434,6 +437,11 @@ that revises an addition.
   notices for a reflection rather than write it into an instruction file or skill itself, unless the user asks for
   that change; and, where the `reflect` skill is not available, to say so rather than run a reflection of its own.
   (UC6, E41)
+- **R103** The Tools over instructions current text directs the agent, before adding an instruction, to check whether
+  a script, lint rule, hook, or test can enforce it and, if one can, to propose that instead. (UC6, E41)
+- **R104** The Tools over instructions current text is the text `doctor` compares a present section against
+  ([addition-diagnosis](../addition-diagnosis/README.md) R10), and a revision that retires it adds the outgoing
+  wording to the retired wordings `doctor` reads, in the same change. (UC6.2, E42)
 - **R68** Each shipped addition's stale check reads that addition's own store of retired wordings. (UC6, E41)
 - **R69** A revision that replaces an addition's current text adds the outgoing wording to that addition's store,
   byte-identical to what it offered, in the same change. (UC6.2, E42, E44)

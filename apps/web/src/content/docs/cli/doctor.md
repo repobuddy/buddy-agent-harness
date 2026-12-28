@@ -49,8 +49,9 @@ instructions[2]{harness,path,kind,status}:
   claude-code,CLAUDE.md,file,shadowing
 globalInstructions[1]{harness,path,kind,status}:
   claude-code,~/.claude/CLAUDE.md,import,ok
-additions[1]{addition,path,status}:
+additions[2]{addition,path,status}:
   automate-user-steps,~/.agents/AGENTS.md,current
+  tools-over-instructions,~/.agents/AGENTS.md,current
 references[2]{name,tier,path,status}:
   testing,repo,~/code/acme/.agents/references/testing.md,used
   testing,user,~/.agents/references/testing.md,shadowed by repo (replace)
@@ -90,8 +91,9 @@ instructions[1]{harness,path,kind,status}:
   gemini-cli,.gemini/settings.json,settings-entry,ok
 globalInstructions[1]{harness,path,kind,status}:
   claude-code,~/.claude/CLAUDE.md,import,ok
-additions[1]{addition,path,status}:
+additions[2]{addition,path,status}:
   automate-user-steps,"",missing
+  tools-over-instructions,"",missing
 references: 0 references — no layer outside the plugin tier holds one
 findings: 0 problems found — all 3 bridges resolve and the configuration around them is current
 ```
@@ -328,7 +330,7 @@ The repair has no `command` and names no skill. Keep the pin, choose a tier with
 
 ## Addition rows
 
-The [`enhance` skill](/skills/enhance/) offers sections for `AGENTS.md` and writes each only on your approval. For the ones `doctor` checks, today [Automate the user's steps](/skills/enhance/#automate-the-users-steps), `additions` says whether the section is there and whether it still carries the wording `enhance` offers now. It reads the root `AGENTS.md` and `~/.agents/AGENTS.md`, the two files `enhance` writes to, and gives a row for each one that holds the section.
+The [`enhance` skill](/skills/enhance/) offers sections for `AGENTS.md` and writes each only on your approval. For the ones `doctor` checks, today [Automate the user's steps](/skills/enhance/#automate-the-users-steps) and [Tools over instructions](/skills/enhance/#tools-over-instructions), `additions` says whether the section is there and whether it still carries the wording `enhance` offers now. It reads the root `AGENTS.md` and `~/.agents/AGENTS.md`, the two files `enhance` writes to, and gives a row for each one that holds the section.
 
 | Status | Meaning |
 | --- | --- |

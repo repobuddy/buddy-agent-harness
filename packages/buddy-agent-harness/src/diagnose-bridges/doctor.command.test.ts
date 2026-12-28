@@ -180,7 +180,10 @@ describe('the additions section', () => {
 		const { code, rows } = await rowsAt(root)
 
 		expect(code).toBe(0)
-		expect(rows).toEqual([{ addition: 'automate-user-steps', path: 'AGENTS.md', status: 'current' }])
+		expect(rows).toEqual([
+			{ addition: 'automate-user-steps', path: 'AGENTS.md', status: 'current' },
+			{ addition: 'tools-over-instructions', path: '', status: 'missing' },
+		])
 	})
 
 	it('reports an edited section without raising a finding', async () => {
@@ -189,7 +192,10 @@ describe('the additions section', () => {
 
 		const { rows } = await rowsAt(root)
 
-		expect(rows).toEqual([{ addition: 'automate-user-steps', path: 'AGENTS.md', status: 'edited' }])
+		expect(rows).toEqual([
+			{ addition: 'automate-user-steps', path: 'AGENTS.md', status: 'edited' },
+			{ addition: 'tools-over-instructions', path: '', status: 'missing' },
+		])
 		expect(String(stdout.mock.calls.at(-1)?.[0])).not.toContain('addition-outdated')
 	})
 })
