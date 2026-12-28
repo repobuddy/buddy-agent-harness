@@ -9,7 +9,7 @@ The [enhance](../enhance/README.md) skill offers sections for `AGENTS.md` and wr
 approval. Once written, a section keeps the wording it was approved in. When `enhance` later retires that wording,
 nothing tells the owner the section fell behind until someone runs `enhance` again.
 
-`doctor` reports a row for each section it checks, today Automate the user's steps: the file it is in and whether it
+`doctor` reports a row for each section it checks, today Automate the user's steps and Tools over instructions: the file it is in and whether it
 is current, outdated, edited, or missing. Only an outdated section raises a finding, and that finding is advisory.
 Whether a repository carries a section at all, and in whose words, is the owner's choice.
 
@@ -27,7 +27,7 @@ Whether a repository carries a section at all, and in whose words, is the owner'
 ## Key terms
 
 - **K1 addition**: see [enhance](../enhance/README.md) K4.
-- **K2 checked addition**: an addition this command reports on. One today: Automate the user's steps.
+- **K2 checked addition**: an addition this command reports on. Two today: Automate the user's steps and Tools over instructions.
 - **K3 instruction file**: the root `AGENTS.md` or `~/.agents/AGENTS.md`, the two files `enhance` writes an addition
   to.
 - **K4 section**: the lines from a level-two heading that names the addition, outside a code fence, up to the next
@@ -93,6 +93,7 @@ Whether a repository carries a section at all, and in whose words, is the owner'
 - **R10** (UC1) The current text the command compares against is byte-identical to the text the `enhance` skill
   offers for that addition, and a test holds the two equal.
 - **R11** (UC1) Automate the user's steps is a checked addition.
+- **R12** (UC1) Tools over instructions is a checked addition.
 
 ## Open questions
 

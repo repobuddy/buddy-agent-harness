@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { severityOf } from '../diagnose-bridges/doctor-guidance.ts'
-import { type Addition, automateUserSteps } from './additions.ts'
+import { type Addition, automateUserSteps, reportedAdditions, toolsOverInstructions } from './additions.ts'
 import { diagnoseAdditions, sectionOf } from './diagnose-additions.ts'
 
 const packageRoot = dirname(dirname(dirname(fileURLToPath(import.meta.url))))
@@ -24,23 +24,36 @@ Run the steps yourself.`
 
 const withRetired: Addition = { ...automateUserSteps, retired: [retired] }
 
-function diagnose(repository: Record<string, string>, home: Record<string, string> = {}, additions?: Addition[]) {
+function diagnose(
+	repository: Record<string, string>,
+	home: Record<string, string> = {},
+	additions: readonly Addition[] = [automateUserSteps],
+) {
 	return diagnoseAdditions({
 		root: directory(repository),
 		home: directory(home),
 		cli: 'bah',
-		...(additions ? { additions } : {}),
+		additions,
 	})
 }
 
-describe('automateUserSteps', () => {
+describe('reportedAdditions', () => {
 	// The doctor check and the enhance skill must offer one text, or doctor calls the offered text edited.
-	it('is the text the enhance skill offers', () => {
-		const reference = readFileSync(join(packageRoot, 'skills/enhance/references/automate-user-steps.md'), 'utf8')
+	it.each(reportedAdditions)('holds the text the enhance skill offers for $name', ({ name, current }) => {
+		const reference = readFileSync(join(packageRoot, `skills/enhance/references/${name}.md`), 'utf8')
 		const offered = /## Offer this text verbatim\n\n```markdown\n([\s\S]*?)\n```/.exec(reference)?.[1]
-		expect(offered).toBe(automateUserSteps.current)
+		expect(offered).toBe(current)
 	})
 
+	it('checks both sections when the caller names none', () => {
+		expect(diagnoseAdditions({ root: directory(), home: directory(), cli: 'bah' }).additions).toEqual([
+			{ addition: automateUserSteps.name, path: '', status: 'missing' },
+			{ addition: toolsOverInstructions.name, path: '', status: 'missing' },
+		])
+	})
+})
+
+describe('automateUserSteps', () => {
 	it('names in its text the actions that still need permission', () => {
 		expect(automateUserSteps.current).toContain('outward-facing or hard to undo')
 	})
