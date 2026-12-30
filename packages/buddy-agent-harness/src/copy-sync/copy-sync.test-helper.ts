@@ -41,13 +41,9 @@ export function plainDirectory(): string {
 	return root
 }
 
-/** An empty repository with an identity, so commits need nothing from the user's own config. */
 export function emptyRepository(): string {
 	const root = mkdtempSync(join(tmpdir(), 'buddy-agent-harness-sync-'))
 	git(root, 'init', '-q', '.')
-	git(root, 'config', 'user.email', 'sync@example.com')
-	git(root, 'config', 'user.name', 'sync')
-	git(root, 'config', 'commit.gpgsign', 'false')
 	return root
 }
 

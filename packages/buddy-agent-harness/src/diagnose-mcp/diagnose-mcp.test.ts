@@ -25,8 +25,6 @@ function git(root: string, args: string[]): void {
 function gitRepository(): string {
 	const root = repository()
 	git(root, ['init', '-q', '.'])
-	git(root, ['config', 'user.email', 'test@example.com'])
-	git(root, ['config', 'user.name', 'Test'])
 	return root
 }
 

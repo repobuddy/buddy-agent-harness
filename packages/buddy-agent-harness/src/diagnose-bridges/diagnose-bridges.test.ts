@@ -30,8 +30,6 @@ function git(root: string, ...args: string[]): string {
 function committedCopy(): string {
 	const root = repository()
 	git(root, 'init', '-q', '.')
-	git(root, 'config', 'user.email', 'doctor@example.com')
-	git(root, 'config', 'user.name', 'doctor')
 	writeSkill(join(root, '.claude', 'skills'), '# Review')
 	git(root, 'add', '-A')
 	git(root, 'commit', '-qm', 'agreed')
@@ -358,8 +356,6 @@ describe('diagnoseBridges', () => {
 		it('reports an unknown direction when the two paths were never committed together', () => {
 			const root = repository()
 			git(root, 'init', '-q', '.')
-			git(root, 'config', 'user.email', 'doctor@example.com')
-			git(root, 'config', 'user.name', 'doctor')
 			writeSkill(join(root, '.claude', 'skills'), '# Review through the bridge')
 			git(root, 'add', '-A')
 			git(root, 'commit', '-qm', 'never agreed')
@@ -370,8 +366,6 @@ describe('diagnoseBridges', () => {
 		it('reports an unknown direction when only one side is present in history', () => {
 			const root = repository()
 			git(root, 'init', '-q', '.')
-			git(root, 'config', 'user.email', 'doctor@example.com')
-			git(root, 'config', 'user.name', 'doctor')
 			git(root, 'add', '-A')
 			git(root, 'commit', '-qm', 'canonical only')
 			writeSkill(join(root, '.claude', 'skills'), '# Review through the bridge')
