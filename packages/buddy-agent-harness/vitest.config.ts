@@ -4,6 +4,7 @@ export default defineConfig({
 	test: {
 		include: ['src/**/*.test.ts'],
 		exclude: ['src/**/*.dist.test.ts'],
+		setupFiles: ['@repobuddy/vitest/setup/git'],
 		coverage: {
 			provider: 'v8',
 			reporter: ['text', 'lcov'],
