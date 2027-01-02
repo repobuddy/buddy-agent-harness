@@ -201,8 +201,8 @@ importers:
         specifier: ^2.3.1
         version: 2.7.0(@biomejs/biome@2.6.9)
       cyber-sdd:
-        specifier: 0.8.1
-        version: 0.8.1
+        specifier: 0.15.1
+        version: 0.15.1(js-yaml@4.3.2)
       husky:
         specifier: ^9.1.7
         version: 9.1.7
@@ -2081,8 +2081,18 @@ packages:
       clibuilder:
         optional: true
 
-  cyber-sdd@0.8.1:
-    resolution: {integrity: sha512-mPzD/gMJfPUSfH6vomln+aLDWmYgMS3xdx5eDU3ECD/HzPneD9KzPh+FCkVNWrD0wM3SXpxHa3tdUWhky8Pe5Q==}
+  cyber-agentkit@3.10.0:
+    resolution: {integrity: sha512-Yz7VD7SbeqVOnDA4v4G1JoLAcw4+JxlxmQhYPKSgVJ803EdPSyiiMuJYuQm6nd57QRnLvuut0NCI/f6F7YZybw==}
+    engines: {node: ^22.12 || >=24}
+    hasBin: true
+    peerDependencies:
+      clibuilder: ^12.2.0
+    peerDependenciesMeta:
+      clibuilder:
+        optional: true
+
+  cyber-sdd@0.15.1:
+    resolution: {integrity: sha512-8CSXK8R220IAnTFW+PoGMq5sCii8ljh4xSImvamechdtAxdCcykpeQE/DLTjBXnRl4vPmMEhWW/VSOQXjZyXZw==}
     engines: {node: '>=22.11'}
     hasBin: true
 
@@ -2473,6 +2483,9 @@ packages:
 
   js-tokens@10.0.2:
     resolution: {integrity: sha512-DXL98F5NsFBwDz7kcb4UUlrg9ePDgBCPjK4inUYi5gahxsTrKNW8Oh6F3WAuh7hntbP41EL/DkUYccRsDfLQLQ==}
+
+  js-tokens@10.0.3:
+    resolution: {integrity: sha512-hnxC4JqFGFv1VxK/R5b7j+0IrrwQlaGkMk/QDe6Ft3J58/5EPrsIMuvjwoxGwtemG98IKH0XtgE1nBOxfImggA==}
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -5153,7 +5166,18 @@ snapshots:
     optionalDependencies:
       clibuilder: 12.4.1(js-yaml@4.3.2)
 
-  cyber-sdd@0.8.1: {}
+  cyber-agentkit@3.10.0(clibuilder@12.4.1(js-yaml@4.3.2)):
+    optionalDependencies:
+      clibuilder: 12.4.1(js-yaml@4.3.2)
+
+  cyber-sdd@0.15.1(js-yaml@4.3.2):
+    dependencies:
+      clibuilder: 12.4.1(js-yaml@4.3.2)
+      cyber-agentkit: 3.10.0(clibuilder@12.4.1(js-yaml@4.3.2))
+      js-tokens: 10.0.3
+      yaml: 2.9.1
+    transitivePeerDependencies:
+      - js-yaml
 
   debug@4.4.3:
     dependencies:
@@ -5630,6 +5654,8 @@ snapshots:
   jju@1.4.0: {}
 
   js-tokens@10.0.2: {}
+
+  js-tokens@10.0.3: {}
 
   js-tokens@4.0.0: {}
 
